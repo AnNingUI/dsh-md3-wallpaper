@@ -46,23 +46,21 @@ describe("md3-wallpaper skin apply", () => {
 		expect(document.body.dataset.dshMd3Wallpaper).toBe("");
 		expect(document.body.dataset.md3Shape).toBe("on");
 		// Token variables land on body style (light theme by default).
-		expect(
-			document.body.style.getPropertyValue("--dsw-static-deepseek-500"),
-		).toMatch(/^#[0-9a-f]{6}$/);
-		expect(
-			document.body.style.getPropertyValue("--dsw-static-neutral-bluish-00"),
-		).toMatch(/^#[0-9a-f]{6}$/);
-		expect(
-			document.body.style.getPropertyValue("--md-sys-color-primary"),
-		).toMatch(/^#[0-9a-f]{6}$/);
+		expect(document.body.style.getPropertyValue("--dsw-static-deepseek-500")).toMatch(
+			/^#[0-9a-f]{6}$/,
+		);
+		expect(document.body.style.getPropertyValue("--dsw-static-neutral-bluish-00")).toMatch(
+			/^#[0-9a-f]{6}$/,
+		);
+		expect(document.body.style.getPropertyValue("--md-sys-color-primary")).toMatch(
+			/^#[0-9a-f]{6}$/,
+		);
 		// The aionui panel bridge consumes the live M3 role variables (the bridge
 		// rules themselves ride the bundle's injected stylesheet, verified by the
 		// build; here the variable source is asserted).
-		expect(
-			document.body.style.getPropertyValue(
-				"--md-sys-color-surface-container-low",
-			),
-		).toMatch(/^#[0-9a-f]{6}$/);
+		expect(document.body.style.getPropertyValue("--md-sys-color-surface-container-low")).toMatch(
+			/^#[0-9a-f]{6}$/,
+		);
 		// The organic chrome is mounted with BOTH FAB glyphs (thermo idle, clock open).
 		const fab = document.body.querySelector('[class*="md3Fab"]');
 		const menu = document.body.querySelector('[class*="md3Menu"]');
@@ -81,34 +79,22 @@ describe("md3-wallpaper skin apply", () => {
 		expect(document.documentElement.style.overflow).toBe("hidden");
 		expect(document.body.style.overflow).toBe("hidden");
 		// The default preset backdrop is applied (rendered gradient, no upload).
-		expect(document.body.style.getPropertyValue("--md3-backdrop")).toContain(
-			"radial-gradient",
-		);
-		expect(
-			document.body.style.getPropertyValue("--md3-backdrop"),
-		).not.toContain("data:image");
+		expect(document.body.style.getPropertyValue("--md3-backdrop")).toContain("radial-gradient");
+		expect(document.body.style.getPropertyValue("--md3-backdrop")).not.toContain("data:image");
 		expect(document.title).toBe("Material You · DeepSeek");
 		expect(document.head.querySelector('link[rel="icon"]')).not.toBeNull();
 	});
 
 	it("switches to the dark token set when the shell flips data-ds-dark-theme", async () => {
 		fiber = await mount();
-		const lightSurface = document.body.style.getPropertyValue(
-			"--dsw-static-neutral-bluish-00",
-		);
-		const lightBrand = document.body.style.getPropertyValue(
-			"--dsw-static-deepseek-500",
-		);
+		const lightSurface = document.body.style.getPropertyValue("--dsw-static-neutral-bluish-00");
+		const lightBrand = document.body.style.getPropertyValue("--dsw-static-deepseek-500");
 
 		document.body.dataset.dsDarkTheme = "";
 		await flush();
 
-		const darkSurface = document.body.style.getPropertyValue(
-			"--dsw-static-neutral-bluish-00",
-		);
-		const darkBrand = document.body.style.getPropertyValue(
-			"--dsw-static-deepseek-500",
-		);
+		const darkSurface = document.body.style.getPropertyValue("--dsw-static-neutral-bluish-00");
+		const darkBrand = document.body.style.getPropertyValue("--dsw-static-deepseek-500");
 		expect(darkSurface).not.toBe(lightSurface);
 		expect(darkBrand).not.toBe(lightBrand);
 	});
@@ -124,12 +110,8 @@ describe("md3-wallpaper skin apply", () => {
 		expect(document.body.querySelector('[class*="md3Fab"]')).toBeNull();
 		expect(document.body.querySelector('[class*="md3Menu"]')).toBeNull();
 		expect(document.head.querySelector('link[rel="icon"]')).toBeNull();
-		expect(
-			document.body.style.getPropertyValue("--dsw-static-deepseek-500"),
-		).toBe("");
-		expect(document.body.style.getPropertyValue("--md-sys-color-primary")).toBe(
-			"",
-		);
+		expect(document.body.style.getPropertyValue("--dsw-static-deepseek-500")).toBe("");
+		expect(document.body.style.getPropertyValue("--md-sys-color-primary")).toBe("");
 		// The scroll lock is released.
 		expect(document.documentElement.style.overflow).toBe("");
 		expect(document.body.style.overflow).toBe("");
@@ -146,8 +128,7 @@ describe("md3-wallpaper skin apply", () => {
 
 	it("restores a persisted wallpaper state instead of the default seed", async () => {
 		// Seed a valid persisted state with a custom source before mounting.
-		const { buildThemeTokens, buildMdSysTheme } =
-			await import("../src/client/palette.ts");
+		const { buildThemeTokens, buildMdSysTheme } = await import("../src/client/palette.ts");
 		const source = 0xff4caf50;
 		localStorage.setItem(
 			"dsh.md3Wallpaper.v1",
@@ -160,14 +141,13 @@ describe("md3-wallpaper skin apply", () => {
 		);
 		fiber = await mount();
 		// The Monet token surface derives from the persisted source.
-		expect(
-			document.body.style.getPropertyValue("--dsw-static-deepseek-500"),
-		).toMatch(/^#[0-9a-f]{6}$/);
+		expect(document.body.style.getPropertyValue("--dsw-static-deepseek-500")).toMatch(
+			/^#[0-9a-f]{6}$/,
+		);
 		// Spec: no GPU backend -> hide the wallpaper entirely. jsdom has no
 		// WebGPU/WebGL, so the persisted `wallpaper` data URL must not render as
 		// a url() backdrop; the surface falls back to a preset gradient.
-		const backdrop =
-			document.body.style.getPropertyValue("--md3-backdrop");
+		const backdrop = document.body.style.getPropertyValue("--md3-backdrop");
 		expect(backdrop).not.toContain("data:image/jpeg;base64,AAAA");
 		expect(backdrop).toMatch(/gradient|linear|radial/);
 	});

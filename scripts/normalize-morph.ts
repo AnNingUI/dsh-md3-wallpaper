@@ -39,9 +39,15 @@ function parse(path: string): Command[] {
 		const t = cmd.toLowerCase();
 		const values = (args.match(numR) ?? []).map(Number);
 		let command = cmd;
-		if (t === "m" && values.length > 2) { out.push([command, ...values.splice(0, 2)] as Command); command = cmd === "m" ? "l" : "L"; }
+		if (t === "m" && values.length > 2) {
+			out.push([command, ...values.splice(0, 2)] as Command);
+			command = cmd === "m" ? "l" : "L";
+		}
 		while (true) {
-			if (values.length === CMD[t]) { out.push([command, ...values] as Command); return ""; }
+			if (values.length === CMD[t]) {
+				out.push([command, ...values] as Command);
+				return "";
+			}
 			if (values.length < CMD[t]) throw new Error("malformed path data");
 			out.push([command, ...values.splice(0, CMD[t])] as Command);
 		}
@@ -49,49 +55,97 @@ function parse(path: string): Command[] {
 	return out;
 }
 
-function fmt(n: number): string { const r = Math.round(n * 10000) / 10000; return `${r}`; }
+function fmt(n: number): string {
+	const r = Math.round(n * 10000) / 10000;
+	return `${r}`;
+}
 
 /** Dense polyline (absolute) of the perimeter, honoring arcs & cubics. */
 function sampleOutline(path: string): { x: number; y: number }[] {
 	const cmds = parse(path);
 	const pts: { x: number; y: number }[] = [];
-	let x = 0, y = 0;
-	const push = (nx: number, ny: number): void => { pts.push({ x: nx, y: ny }); x = nx; y = ny; };
+	let x = 0,
+		y = 0;
+	const push = (nx: number, ny: number): void => {
+		pts.push({ x: nx, y: ny });
+		x = nx;
+		y = ny;
+	};
 	const isAbs = (op: string) => op === op.toUpperCase();
 	for (const [op, ...a] of cmds) {
-		const t = op.toLowerCase(), abs = isAbs(op);
-		if (op === "M") { x = a[0]; y = a[1]; pts.push({ x, y }); }
-		else if (t === "l") push(abs ? a[0] : x + a[0], abs ? a[1] : y + a[1]);
+		const t = op.toLowerCase(),
+			abs = isAbs(op);
+		if (op === "M") {
+			x = a[0];
+			y = a[1];
+			pts.push({ x, y });
+		} else if (t === "l") push(abs ? a[0] : x + a[0], abs ? a[1] : y + a[1]);
 		else if (t === "h") push(abs ? a[0] : x + a[0], y);
 		else if (t === "v") push(x, abs ? a[0] : y + a[0]);
 		else if (t === "c") {
-			const x1 = abs ? a[0] : x + a[0], y1 = abs ? a[1] : y + a[1];
-			const x2 = abs ? a[2] : x + a[2], y2 = abs ? a[3] : y + a[3];
-			const xe = abs ? a[4] : x + a[4], ye = abs ? a[5] : y + a[5];
+			const x1 = abs ? a[0] : x + a[0],
+				y1 = abs ? a[1] : y + a[1];
+			const x2 = abs ? a[2] : x + a[2],
+				y2 = abs ? a[3] : y + a[3];
+			const xe = abs ? a[4] : x + a[4],
+				ye = abs ? a[5] : y + a[5];
 			const sub = 8;
-			for (let i = 1; i <= sub; i++) { const tt = i / sub, u = 1 - tt; push(u * u * u * x + 3 * u * u * tt * x1 + 3 * u * tt * tt * x2 + tt * tt * tt * xe, u * u * u * y + 3 * u * u * tt * y1 + 3 * u * tt * tt * y2 + tt * tt * tt * ye); }
+			for (let i = 1; i <= sub; i++) {
+				const tt = i / sub,
+					u = 1 - tt;
+				push(
+					u * u * u * x + 3 * u * u * tt * x1 + 3 * u * tt * tt * x2 + tt * tt * tt * xe,
+					u * u * u * y + 3 * u * u * tt * y1 + 3 * u * tt * tt * y2 + tt * tt * tt * ye,
+				);
+			}
 		} else if (t === "a") {
-			const rx = a[0], ry = a[1], rot = ((a[2] * Math.PI) / 180), large = a[3], sweep = a[4], xe = abs ? a[5] : x + a[5], ye = abs ? a[6] : y + a[6];
+			const rx = a[0],
+				ry = a[1],
+				rot = (a[2] * Math.PI) / 180,
+				large = a[3],
+				sweep = a[4],
+				xe = abs ? a[5] : x + a[5],
+				ye = abs ? a[6] : y + a[6];
 			// endpoint→center parameterization (standard arc conversion)
-			const cosr = Math.cos(rot), sinr = Math.sin(rot);
-			const dx = (x - xe) / 2, dy = (y - ye) / 2;
-			const x1p = cosr * dx + sinr * dy, y1p = -sinr * dx + cosr * dy;
-			let rx2 = rx * rx, ry2 = ry * ry, x1p2 = x1p * x1p, y1p2 = y1p * y1p;
+			const cosr = Math.cos(rot),
+				sinr = Math.sin(rot);
+			const dx = (x - xe) / 2,
+				dy = (y - ye) / 2;
+			const x1p = cosr * dx + sinr * dy,
+				y1p = -sinr * dx + cosr * dy;
+			let rx2 = rx * rx,
+				ry2 = ry * ry,
+				x1p2 = x1p * x1p,
+				y1p2 = y1p * y1p;
 			let lambda = x1p2 / rx2 + y1p2 / ry2;
-			if (lambda > 1) { const s = Math.sqrt(lambda); rx2 = rx * s * rx * s; ry2 = ry * s * ry * s; }
-			const num = rx2 * ry2 - rx2 * y1p2 - ry2 * x1p2, den = rx2 * y1p2 + ry2 * x1p2;
+			if (lambda > 1) {
+				const s = Math.sqrt(lambda);
+				rx2 = rx * s * rx * s;
+				ry2 = ry * s * ry * s;
+			}
+			const num = rx2 * ry2 - rx2 * y1p2 - ry2 * x1p2,
+				den = rx2 * y1p2 + ry2 * x1p2;
 			// sign for the center-side choice (per SVG endpoint→center spec):
 			// sign = (largeArcFlag !== sweepFlag) ? 1 : -1 — with sweepFlag
 			// interpreted in SVG's y-down frame so short arcs stay short.
-			const coef = (large === 1) !== (sweep === 1) ? 1 : -1, co = coef * Math.sqrt(Math.max(0, num / den));
-			const cxp = (co * rx * y1p) / ry, cyp = (co * -ry * x1p) / rx;
-			const cxx = cosr * cxp - sinr * cyp + (x + xe) / 2, cyy = sinr * cxp + cosr * cyp + (y + ye) / 2;
+			const coef = (large === 1) !== (sweep === 1) ? 1 : -1,
+				co = coef * Math.sqrt(Math.max(0, num / den));
+			const cxp = (co * rx * y1p) / ry,
+				cyp = (co * -ry * x1p) / rx;
+			const cxx = cosr * cxp - sinr * cyp + (x + xe) / 2,
+				cyy = sinr * cxp + cosr * cyp + (y + ye) / 2;
 			let th1 = Math.atan2((y1p - cyp) / ry, (x1p - cxp) / rx);
 			let dth = Math.atan2((-y1p - cyp) / ry, (-x1p - cxp) / rx) - th1;
 			if (sweep === 0 && dth > 0) dth -= 2 * Math.PI;
 			if (sweep === 1 && dth < 0) dth += 2 * Math.PI;
 			const sub = 10;
-			for (let i = 1; i <= sub; i++) { const aa = th1 + (dth * i) / sub; push(cxx + rx * Math.cos(aa) * cosr - ry * Math.sin(aa) * sinr, cyy + rx * Math.cos(aa) * sinr + ry * Math.sin(aa) * cosr); }
+			for (let i = 1; i <= sub; i++) {
+				const aa = th1 + (dth * i) / sub;
+				push(
+					cxx + rx * Math.cos(aa) * cosr - ry * Math.sin(aa) * sinr,
+					cyy + rx * Math.cos(aa) * sinr + ry * Math.sin(aa) * cosr,
+				);
+			}
 		}
 		// z: implicit close handled by closedCubicRing
 	}
@@ -100,14 +154,29 @@ function sampleOutline(path: string): { x: number; y: number }[] {
 
 /** Evenly resample a closed polyline to `n` points (by arc length). */
 function resample(poly: { x: number; y: number }[], n: number): { x: number; y: number }[] {
-	const arcs: number[] = [0]; let total = 0;
-	for (let i = 1; i < poly.length; i++) { const dx = poly[i].x - poly[i - 1].x, dy = poly[i].y - poly[i - 1].y; total += Math.hypot(dx, dy); arcs.push(total); }
-	const ldx = poly[0].x - poly[poly.length - 1].x, ldy = poly[0].y - poly[poly.length - 1].y; total += Math.hypot(ldx, ldy);
-	const per = total / n, out: { x: number; y: number }[] = [];
+	const arcs: number[] = [0];
+	let total = 0;
+	for (let i = 1; i < poly.length; i++) {
+		const dx = poly[i].x - poly[i - 1].x,
+			dy = poly[i].y - poly[i - 1].y;
+		total += Math.hypot(dx, dy);
+		arcs.push(total);
+	}
+	const ldx = poly[0].x - poly[poly.length - 1].x,
+		ldy = poly[0].y - poly[poly.length - 1].y;
+	total += Math.hypot(ldx, ldy);
+	const per = total / n,
+		out: { x: number; y: number }[] = [];
 	for (let k = 0; k < n; k++) {
-		const target = per * k; let i = 1; while (i < arcs.length && arcs[i] < target) i++;
-		const i0 = i - 1, a0 = arcs[i0], a1 = i < arcs.length ? arcs[i] : total, frac = a1 === a0 ? 0 : (target - a0) / (a1 - a0);
-		const p0 = poly[i0], p1 = i < arcs.length ? poly[i] : poly[0];
+		const target = per * k;
+		let i = 1;
+		while (i < arcs.length && arcs[i] < target) i++;
+		const i0 = i - 1,
+			a0 = arcs[i0],
+			a1 = i < arcs.length ? arcs[i] : total,
+			frac = a1 === a0 ? 0 : (target - a0) / (a1 - a0);
+		const p0 = poly[i0],
+			p1 = i < arcs.length ? poly[i] : poly[0];
 		out.push({ x: p0.x + (p1.x - p0.x) * frac, y: p0.y + (p1.y - p0.y) * frac });
 	}
 	return out;
@@ -130,20 +199,28 @@ function sampleAtAngles(
 	// ray: P(s) = center + s*cos/sin; intersect each outline edge (a,b).
 	for (let k = 0; k < n; k++) {
 		const th = ((360 / n) * k * Math.PI) / 180;
-		const dx = Math.cos(th), dy = Math.sin(th);
-		let bestS = -Infinity, bestPt: { x: number; y: number } | null = null;
+		const dx = Math.cos(th),
+			dy = Math.sin(th);
+		let bestS = -Infinity,
+			bestPt: { x: number; y: number } | null = null;
 		for (let i = 0; i < poly.length; i++) {
-			const a = poly[i], b = poly[(i + 1) % poly.length];
+			const a = poly[i],
+				b = poly[(i + 1) % poly.length];
 			// line a + t(b-a); ray center + s(dir). Solve for s,t.
-			const rx = b.x - a.x, ry = b.y - a.y;
+			const rx = b.x - a.x,
+				ry = b.y - a.y;
 			const denom = dx * ry - dy * rx;
 			if (Math.abs(denom) < 1e-9) continue; // parallel
-			const cdx = a.x - center.x, cdy = a.y - center.y;
-			const s = (cdx * ry - cdy * rx) / (-denom);
+			const cdx = a.x - center.x,
+				cdy = a.y - center.y;
+			const s = (cdx * ry - cdy * rx) / -denom;
 			const t = (cdx * dy - cdy * dx) / denom;
 			if (t < 0 || t > 1) continue;
 			if (s < 0) continue; // behind the center (opposite ray dir)
-			if (s > bestS) { bestS = s; bestPt = { x: a.x + rx * t, y: a.y + ry * t }; }
+			if (s > bestS) {
+				bestS = s;
+				bestPt = { x: a.x + rx * t, y: a.y + ry * t };
+			}
 		}
 		out.push(bestPt ?? { x: center.x, y: center.y });
 	}
@@ -157,10 +234,22 @@ function sampleAtAngles(
  *  another's size while keeping proportion. */
 function normalizeToSeg(src: string, scale = 1): string {
 	const outline = sampleOutline(src);
-	let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-	for (const p of outline) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; }
-	const srcCx = (minX + maxX) / 2, srcCy = (minY + maxY) / 2;
-	const mapped = outline.map((p) => ({ x: (p.x - srcCx) * scale + CENTER, y: (p.y - srcCy) * scale + CENTER }));
+	let minX = Infinity,
+		minY = Infinity,
+		maxX = -Infinity,
+		maxY = -Infinity;
+	for (const p of outline) {
+		if (p.x < minX) minX = p.x;
+		if (p.y < minY) minY = p.y;
+		if (p.x > maxX) maxX = p.x;
+		if (p.y > maxY) maxY = p.y;
+	}
+	const srcCx = (minX + maxX) / 2,
+		srcCy = (minY + maxY) / 2;
+	const mapped = outline.map((p) => ({
+		x: (p.x - srcCx) * scale + CENTER,
+		y: (p.y - srcCy) * scale + CENTER,
+	}));
 	// Equal-angle sampling around the shared center — NO reorient (it would
 	// scramble the azimuth ordering). Index i is the same azimuth in all shapes.
 	const pts = sampleAtAngles(mapped, { x: CENTER, y: CENTER }, SEG);
@@ -168,9 +257,14 @@ function normalizeToSeg(src: string, scale = 1): string {
 	const count = pts.length;
 	let d = `M${fmt(pts[0].x)} ${fmt(pts[0].y)}`;
 	for (let i = 0; i < count; i++) {
-		const p0 = pts[(i - 1 + count) % count], p1 = pts[i], p2 = pts[(i + 1) % count], p3 = pts[(i + 2) % count];
-		const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
-		const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+		const p0 = pts[(i - 1 + count) % count],
+			p1 = pts[i],
+			p2 = pts[(i + 1) % count],
+			p3 = pts[(i + 2) % count];
+		const c1x = p1.x + (p2.x - p0.x) / 6,
+			c1y = p1.y + (p2.y - p0.y) / 6;
+		const c2x = p2.x - (p3.x - p1.x) / 6,
+			c2y = p2.y - (p3.y - p1.y) / 6;
 		d += ` C${fmt(c1x)} ${fmt(c1y)} ${fmt(c2x)} ${fmt(c2y)} ${fmt(p2.x)} ${fmt(p2.y)}`;
 	}
 	return d + " Z";
@@ -179,8 +273,16 @@ function normalizeToSeg(src: string, scale = 1): string {
 /** bbox (width/height) of a path's outline (used to equalize sizes). */
 function bboxWH(src: string): { w: number; h: number } {
 	const outline = sampleOutline(src);
-	let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-	for (const p of outline) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; }
+	let minX = Infinity,
+		minY = Infinity,
+		maxX = -Infinity,
+		maxY = -Infinity;
+	for (const p of outline) {
+		if (p.x < minX) minX = p.x;
+		if (p.y < minY) minY = p.y;
+		if (p.x > maxX) maxX = p.x;
+		if (p.y > maxY) maxY = p.y;
+	}
 	return { w: maxX - minX, h: maxY - minY };
 }
 
@@ -193,7 +295,8 @@ const normK = normalizeToSeg(K, kScale);
 if (process.argv.includes("--verify")) {
 	const bbox = (d: string) => {
 		const nums = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
-		const xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1);
+		const xs = nums.filter((_, i) => i % 2 === 0),
+			ys = nums.filter((_, i) => i % 2 === 1);
 		return `x ${Math.min(...xs).toFixed(0)}→${Math.max(...xs).toFixed(0)}  y ${Math.min(...ys).toFixed(0)}→${Math.max(...ys).toFixed(0)}  c${(d.match(/C/g) ?? []).length}`;
 	};
 	console.log("U(capsule) bbox:", bbox(normU));
@@ -216,8 +319,8 @@ if (process.argv.includes("--write")) {
 	await fs.writeFile(p, src);
 	console.log("art.ts updated.");
 } else {
-	console.log('export const FAB_MORPH_CAPSULE =');
+	console.log("export const FAB_MORPH_CAPSULE =");
 	console.log('\t"' + normU + '";');
-	console.log('\nexport const FAB_MORPH_FLOWER =');
+	console.log("\nexport const FAB_MORPH_FLOWER =");
 	console.log('\t"' + normK + '";');
 }

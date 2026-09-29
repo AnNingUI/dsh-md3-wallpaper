@@ -25,13 +25,6 @@ aionui panel surfaces (file tree, git tree, preview) ride the same M3 roles
 through the stylesheet's `--aion-*` bridge. While the skin is active the
 page is scroll-locked: neither html nor body scrolls in any direction.
 
-It also ships Material You organic chrome: a four-petal blossom FAB (not a
-plain circle) whose glyph is the MaterialYouNewTab temperature icon at rest
-and morphs — with M3 motion (fade + rotate + scale) — into its clock icon
-once the menu opens. The menu offers a **Split Button upload with an
-import-effect picker**, restore default, a switch for the M3 shape system,
-and a "show wallpaper" toggle (see Features).
-
 The skin is presentation-only: no services are injected, no cordis events
 are emitted, nothing reaches a model request. Every write is retracted on
 dispose (body attribute, token variables, backdrop, scroll lock, chrome,

@@ -40,14 +40,7 @@ import {
 	menuIcon,
 } from "./art.ts";
 import { canRecolor, detectGpu } from "./gpu.ts";
-import {
-	deleteBlob,
-	getBlob,
-	KEY_RAW,
-	KEY_RECOLORED,
-	objectUrlFor,
-	putBlob,
-} from "./indexeddb.ts";
+import { deleteBlob, getBlob, KEY_RAW, KEY_RECOLORED, objectUrlFor, putBlob } from "./indexeddb.ts";
 import css from "./md3-wallpaper.module.css";
 import { recolorBitmap } from "./recolor.ts";
 import { easeEmphasized, morphPath } from "./shape-morph.ts";
@@ -85,9 +78,7 @@ const DEFAULT_EFFECT: EffectId = "md3filter";
 function effectPref(): EffectId {
 	try {
 		const v = localStorage.getItem(EFFECT_KEY) as EffectId | null;
-		return v !== null && (EFFECTS as readonly string[]).includes(v)
-			? v
-			: DEFAULT_EFFECT;
+		return v !== null && (EFFECTS as readonly string[]).includes(v) ? v : DEFAULT_EFFECT;
 	} catch {
 		return DEFAULT_EFFECT;
 	}
@@ -117,15 +108,13 @@ function copy(): {
 	effectLabel: string;
 	effects: Record<EffectId, string>;
 } {
-	const zh =
-		document.documentElement.lang?.toLowerCase().startsWith("zh") ?? false;
+	const zh = document.documentElement.lang?.toLowerCase().startsWith("zh") ?? false;
 	return zh
 		? {
 				upload: "上传壁纸",
 				reset: "恢复默认",
 				shape: "M3 圆角形状",
-				shapeHint:
-					"Material 3 形状系统：按钮胶囊圆角、输入框小圆角、对话框大圆角",
+				shapeHint: "Material 3 形状系统：按钮胶囊圆角、输入框小圆角、对话框大圆角",
 				showBg: "显示壁纸背景",
 				showBgHint: "开启后主面板变为半透明毛玻璃，壁纸透过面板显示",
 				title: "壁纸取色",
@@ -147,8 +136,7 @@ function copy(): {
 				upload: "Upload wallpaper",
 				reset: "Restore default",
 				shape: "M3 shape system",
-				shapeHint:
-					"Material 3 corners: pill buttons, small inputs, large dialogs",
+				shapeHint: "Material 3 corners: pill buttons, small inputs, large dialogs",
 				showBg: "Show wallpaper",
 				showBgHint: "Frost the main panes so the wallpaper glows through",
 				title: "Wallpaper theme",
@@ -207,105 +195,6 @@ function setShowBgPref(value: "on" | "off"): void {
 	}
 }
 
-// --- dev hot reload ----------------------------------------------------------
-// 手改源码时：开 `pnpm watch`（tsdown 自动重建 lib/client.js），皮肤轮询自身
-// bundle 的指纹，内容变化即自动刷新页面——改代码 → 保存 → 秒级生效，无需
-// 重启 dsh。默认开启；彻底关闭：
-//   localStorage.setItem('dsh.md3Wallpaper.devReload', '0') 后刷新一次
-// 重新开启：删除该键或设为 '1' 后刷新一次。轮询只在页面可见时进行。
-
-/** localStorage key controlling the dev auto-reload watcher: absent or '1' =
- *  on (the default), '0' = off. */
-export const DEV_RELOAD_KEY = "dsh.md3Wallpaper.devReload";
-
-/** Poll interval (ms) for the dev bundle watcher. */
-export const DEV_RELOAD_INTERVAL_MS = 2000;
-
-/** The skin's own bundle path (same origin; the live URL adds its rev). */
-const BUNDLE_PATH =
-	"/plugins/@anningui/dsh-client-ui-skin-md3-wallpaper/client.js";
-
-/** The URL this very script was loaded from, captured while it executes
- *  (document.currentScript is only valid during script evaluation). */
-const SELF_SRC =
-	typeof document !== "undefined"
-		? ((document.currentScript as HTMLScriptElement | null)?.src ?? "")
-		: "";
-
-/** FNV-1a fingerprint of a bundle text (stable across reloads of the same
- *  content; a rebuild changes it). Pure and testable. */
-export function fingerprint(text: string): number {
-	let hash = 0x811c9dc5;
-	for (let i = 0; i < text.length; i++) {
-		hash ^= text.charCodeAt(i);
-		hash = Math.imul(hash, 0x01000193);
-	}
-	return hash >>> 0;
-}
-
-/** The exact URL the shell loaded this bundle from (includes its rev query),
- *  discovered from the captured self src or the page's script tags; falls
- *  back to the plain path. */
-export function bundleSrc(): string {
-	if (SELF_SRC.includes(BUNDLE_PATH)) return SELF_SRC;
-	for (const script of Array.from(document.scripts)) {
-		const src = script.src ?? "";
-		if (src.includes(BUNDLE_PATH)) return src;
-	}
-	return BUNDLE_PATH;
-}
-
-/** Cache-bust a served URL by appending a unique query parameter. */
-export function busted(src: string): string {
-	return src.includes("?")
-		? `${src}&v=${Date.now()}`
-		: `${src}?v=${Date.now()}`;
-}
-
-/** Reload the page (a seam so the watcher stays testable). */
-export function reloadPage(): void {
-	location.reload();
-}
-
-/** Start the dev watcher unless explicitly disabled; returns a disposer. */
-function startDevReload(): (() => void) | undefined {
-	let enabled = true;
-	try {
-		enabled = localStorage.getItem(DEV_RELOAD_KEY) !== "0";
-	} catch {
-		enabled = true;
-	}
-	if (!enabled) return undefined;
-	// Environment without fetch (e.g. jsdom): nothing to poll.
-	const doFetch = typeof fetch === "function" ? fetch : undefined;
-	if (doFetch === undefined) return undefined;
-	let baseline: number | null = null;
-	const timer = setInterval(() => {
-		// Only poll while the tab is visible (no background churn). jsdom does
-		// not implement visibilityState, so treat anything but 'hidden' as
-		// visible (test environments keep polling; the interval is cleared on
-		// dispose either way).
-		if (document.visibilityState === "hidden") return;
-		void doFetch(busted(bundleSrc()))
-			.then((res) => {
-				if (!res.ok) throw new Error(String(res.status));
-				return res.text();
-			})
-			.then((text) => {
-				const current = fingerprint(text);
-				if (baseline === null) {
-					baseline = current;
-					return;
-				}
-				if (current !== baseline) reloadPage();
-			})
-			.catch(() => {
-				// Transient fetch failure: keep polling.
-			});
-	}, DEV_RELOAD_INTERVAL_MS);
-	return () => clearInterval(timer);
-}
-
 /**
  * Apply the md3-wallpaper skin: body attribute, Monet tokens, backdrop,
  * scroll lock, organic chrome, favicon, title. All writes are retracted by
@@ -319,7 +208,6 @@ export function apply(ctx: Context): void {
 	body.dataset.dshMd3Wallpaper = "";
 	body.setAttribute("data-md3-shape", shapePref());
 	body.setAttribute("data-md3-show-bg", showBgPref());
-	const stopDevReload = startDevReload();
 
 	// --- persisted state (wallpaper/preset + tokens) or the default seed ----
 	let state: WallpaperState = loadState() ?? defaultState();
@@ -351,17 +239,12 @@ export function apply(ctx: Context): void {
 	};
 
 	/** One preset's backdrop gradient, generated from the live md-sys roles. */
-	const presetBackdrop = (
-		id: string,
-		sys: Record<string, string>,
-		dark: boolean,
-	): string => {
+	const presetBackdrop = (id: string, sys: Record<string, string>, dark: boolean): string => {
 		const primary = sys["--md-sys-color-primary"] ?? "#6750a4";
 		const secondary = sys["--md-sys-color-secondary"] ?? "#625b71";
 		const tertiary = sys["--md-sys-color-tertiary"] ?? "#7d5260";
 		const surface =
-			sys["--md-sys-color-surface-container-lowest"] ??
-			(dark ? "#141218" : "#f7f2fa");
+			sys["--md-sys-color-surface-container-lowest"] ?? (dark ? "#141218" : "#f7f2fa");
 		const container = sys["--md-sys-color-surface-container"] ?? surface;
 		const veil = dark ? "rgba(0, 0, 0, 0.38)" : "rgba(0, 0, 0, 0.16)";
 		switch (id) {
@@ -392,10 +275,7 @@ export function apply(ctx: Context): void {
 		if (recoloredUrl || (state.wallpaper !== null && canRecolor(gpuKind))) {
 			return `${scrim}, var(--md3-image-bg)`;
 		}
-		if (
-			state.preset !== null &&
-			WALLPAPER_PRESETS.some((p) => p.id === state.preset)
-		) {
+		if (state.preset !== null && WALLPAPER_PRESETS.some((p) => p.id === state.preset)) {
 			return presetBackdrop(state.preset, sys, dark);
 		}
 		const from = sys["--md-sys-color-surface-container-lowest"] ?? "#ffffff";
@@ -407,8 +287,7 @@ export function apply(ctx: Context): void {
 	/** The current wallpaper image URL (`url(...)`) or `none` when hidden. */
 	const imageFor = (): string => {
 		if (recoloredUrl) return `url(${recoloredUrl})`;
-		if (state.wallpaper !== null && canRecolor(gpuKind))
-			return `url(${state.wallpaper})`;
+		if (state.wallpaper !== null && canRecolor(gpuKind)) return `url(${state.wallpaper})`;
 		return "none";
 	};
 
@@ -428,10 +307,7 @@ export function apply(ctx: Context): void {
 		// (0..1): 0 → no blur, 1 → 100px. The browser re-rasterizes the
 		// backdrop-filter live as the control moves — no JS wiring needed.
 		setVar("backdrop-filter", "blur(calc(var(--dsw-skin-scrim, 0) * 100px))");
-		setVar(
-			"-webkit-backdrop-filter",
-			"blur(calc(var(--dsw-skin-scrim, 0) * 100px))",
-		);
+		setVar("-webkit-backdrop-filter", "blur(calc(var(--dsw-skin-scrim, 0) * 100px))");
 		setVar("background-size", "cover");
 		setVar("background-position", "center");
 		setVar("background-attachment", "fixed");
@@ -717,10 +593,7 @@ export function apply(ctx: Context): void {
 			const w = from + (toWeight - from) * eased;
 			shapeWeight = w;
 			// w=1 → capsule, w=0 → flower (morphPath lerps capsule→flower).
-			fabPetal.setAttribute(
-				"d",
-				morphPath(FAB_MORPH_CAPSULE, FAB_MORPH_FLOWER, 1 - w),
-			);
+			fabPetal.setAttribute("d", morphPath(FAB_MORPH_CAPSULE, FAB_MORPH_FLOWER, 1 - w));
 			if (k < 1) shapeRaf = requestAnimationFrame(step);
 		};
 		shapeRaf = requestAnimationFrame(step);
@@ -756,12 +629,7 @@ export function apply(ctx: Context): void {
 		const file = fileInput.files?.[0];
 		fileInput.value = "";
 		if (file === undefined) return;
-		console.log(
-			"md3-wallpaper: user uploaded",
-			file.name,
-			file.type,
-			file.size,
-		);
+		console.log("md3-wallpaper: user uploaded", file.name, file.type, file.size);
 		void processWallpaper(file)
 			.then(async (next) => {
 				state = next;
@@ -803,7 +671,6 @@ export function apply(ctx: Context): void {
 			fab.remove();
 			menu.remove();
 			favicon.remove();
-			stopDevReload?.();
 			// Shut down the recolor worker so no off-thread job outlives the skin.
 			terminateWorker();
 			for (const key of writtenKeys) body.style.removeProperty(key);

@@ -97,9 +97,9 @@ async function runWebGPUInWorker(
 	};
 	if (typeof nav.gpu?.requestAdapter !== "function") return false;
 	try {
-		const adapter = (await nav.gpu.requestAdapter()) as
-			| { requestDevice(): Promise<unknown> }
-			| null;
+		const adapter = (await nav.gpu.requestAdapter()) as {
+			requestDevice(): Promise<unknown>;
+		} | null;
 		if (!adapter) return false;
 		const device = (await adapter.requestDevice()) as {
 			createShaderModule(o: { code: string }): unknown;
@@ -135,7 +135,10 @@ async function runWebGPUInWorker(
 			const o = i * 4;
 			packed[i] = data[o] | (data[o + 1] << 8) | (data[o + 2] << 16) | (data[o + 3] << 24);
 		}
-		const STORAGE = 0x80, UNIFORM = 0x40, COPY_DST = 0x08, MAP_READ = 0x01;
+		const STORAGE = 0x80,
+			UNIFORM = 0x40,
+			COPY_DST = 0x08,
+			MAP_READ = 0x01;
 		const storage = device.createBuffer({
 			size: packed.byteLength,
 			usage: STORAGE | COPY_DST | MAP_READ,
@@ -152,11 +155,20 @@ async function runWebGPUInWorker(
 
 		// Light MD3 palette blend filter (binding 3): 4 × vec4f.
 		const filterArr = new Float32Array(16);
-		filterArr[0] = target.filterLow[0]; filterArr[1] = target.filterLow[1]; filterArr[2] = target.filterLow[2];
-		filterArr[4] = target.filterMid[0]; filterArr[5] = target.filterMid[1]; filterArr[6] = target.filterMid[2];
-		filterArr[8] = target.filterHigh[0]; filterArr[9] = target.filterHigh[1]; filterArr[10] = target.filterHigh[2];
+		filterArr[0] = target.filterLow[0];
+		filterArr[1] = target.filterLow[1];
+		filterArr[2] = target.filterLow[2];
+		filterArr[4] = target.filterMid[0];
+		filterArr[5] = target.filterMid[1];
+		filterArr[6] = target.filterMid[2];
+		filterArr[8] = target.filterHigh[0];
+		filterArr[9] = target.filterHigh[1];
+		filterArr[10] = target.filterHigh[2];
 		filterArr[12] = target.blend;
-		const filterBuf = device.createBuffer({ size: filterArr.byteLength, usage: UNIFORM | COPY_DST });
+		const filterBuf = device.createBuffer({
+			size: filterArr.byteLength,
+			usage: UNIFORM | COPY_DST,
+		});
 		filterBuf.writeBuffer(filterArr);
 
 		const pipeline = device.createComputePipeline({

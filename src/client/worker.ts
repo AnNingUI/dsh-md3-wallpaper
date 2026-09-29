@@ -18,8 +18,7 @@ import type { MonetTarget } from "./recolor.ts";
 /** The inlined worker source (set by the post-build inline step). */
 const INLINE_SRC: string | undefined =
 	typeof globalThis !== "undefined"
-		? (globalThis as { __MD3_RECOLOR_WORKER_SRC__?: string })
-				.__MD3_RECOLOR_WORKER_SRC__
+		? (globalThis as { __MD3_RECOLOR_WORKER_SRC__?: string }).__MD3_RECOLOR_WORKER_SRC__
 		: undefined;
 
 /** Build a blob URL for the worker source; empty string when unavailable. */
@@ -87,10 +86,7 @@ function ensureWorker(): Worker | null {
  * @param blob - the original image file/blob.
  * @param target - the Monet target (hue/chroma/neutral).
  */
-export function recolorInWorker(
-	blob: Blob,
-	target: MonetTarget,
-): Promise<Blob | null> {
+export function recolorInWorker(blob: Blob, target: MonetTarget): Promise<Blob | null> {
 	const w = ensureWorker();
 	if (!w) return Promise.resolve(null);
 	const token = ++seq;
@@ -121,4 +117,3 @@ export function terminateWorker(): void {
 	}
 	pending.clear();
 }
-

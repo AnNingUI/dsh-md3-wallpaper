@@ -19,12 +19,6 @@ M3 亮/暗两套 scheme，再映射到 shell 的**全部** token 表面——73 
 favicon 变成 Monet 源色的圆点、aionui 面板（文件树 / git 树 / 预览）经由样式表的
 `--aion-*` 桥使用同一套 M3 角色。皮肤激活期间页面滚动锁定：html 和 body 都不滚动。
 
-同时还带 Material You 有机形状 chrome：四瓣花瓣 FAB（不是普通圆钮），常驻时图标
-为 MaterialYouNewTab 温度计，菜单打开后以 M3 动效（淡入 + 旋转 + 缩放）形变为时钟
-图标。菜单提供**上传壁纸（Split Button，可选导入效果）**、恢复默认、M3 形状系统
-开关（按层级应用 Material 3 圆角语言：胶囊按钮 / 小圆角输入框 / 中等列表行 / 大圆角
-对话框 / xs 悬浮提示与菜单 / 胶囊滚动条——可从菜单关闭）。
-
 皮肤只做表现层：不注入服务、不发射 cordis 事件、不触达任何模型请求。所有写入在
 dispose 时精确回收（body 属性、token 变量、背景、滚动锁、chrome、favicon、标题）。
 

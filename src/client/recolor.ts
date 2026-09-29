@@ -249,7 +249,10 @@ async function runWebGPU(
 			writeBuffer(data: ArrayBufferView): void;
 		};
 		createBindGroup(pipelineLayout: unknown, o: { entries: unknown[] }): unknown;
-		createComputePipeline(o: { layout: unknown; compute: { module: unknown; entryPoint: string } }): {
+		createComputePipeline(o: {
+			layout: unknown;
+			compute: { module: unknown; entryPoint: string };
+		}): {
 			getBindGroupLayout(i: number): unknown;
 		};
 		createCommandEncoder(): {
@@ -269,8 +272,7 @@ async function runWebGPU(
 		const packed = new Uint32Array(pixelCount);
 		for (let i = 0; i < pixelCount; i++) {
 			const o = i * 4;
-			packed[i] =
-				data[o] | (data[o + 1] << 8) | (data[o + 2] << 16) | (data[o + 3] << 24);
+			packed[i] = data[o] | (data[o + 1] << 8) | (data[o + 2] << 16) | (data[o + 3] << 24);
 		}
 
 		const module = device.createShaderModule({ code: SHIFT_WGSL });
@@ -298,9 +300,15 @@ async function runWebGPU(
 		// Light MD3 palette blend filter (binding 3): 4 × vec4f.
 		// [0]=filterLow, [1]=filterMid, [2]=filterHigh (rgb + pad), [3]=(blend,0,0,0).
 		const filterArr = new Float32Array(16);
-		filterArr[0] = target.filterLow[0]; filterArr[1] = target.filterLow[1]; filterArr[2] = target.filterLow[2];
-		filterArr[4] = target.filterMid[0]; filterArr[5] = target.filterMid[1]; filterArr[6] = target.filterMid[2];
-		filterArr[8] = target.filterHigh[0]; filterArr[9] = target.filterHigh[1]; filterArr[10] = target.filterHigh[2];
+		filterArr[0] = target.filterLow[0];
+		filterArr[1] = target.filterLow[1];
+		filterArr[2] = target.filterLow[2];
+		filterArr[4] = target.filterMid[0];
+		filterArr[5] = target.filterMid[1];
+		filterArr[6] = target.filterMid[2];
+		filterArr[8] = target.filterHigh[0];
+		filterArr[9] = target.filterHigh[1];
+		filterArr[10] = target.filterHigh[2];
 		filterArr[12] = target.blend;
 		const filterBuf = device.createBuffer({
 			size: filterArr.byteLength,
@@ -397,8 +405,15 @@ void main(){ v_uv = 0.5 * (pos[gl_VertexID] + 1.0); gl_Position = vec4(pos[gl_Ve
 		tex = gl.createTexture()!;
 		gl.bindTexture(gl.TEXTURE_2D, tex);
 		gl.texImage2D(
-			gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0,
-			gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(imageData.data),
+			gl.TEXTURE_2D,
+			0,
+			gl.RGBA8,
+			width,
+			height,
+			0,
+			gl.RGBA,
+			gl.UNSIGNED_BYTE,
+			new Uint8Array(imageData.data),
 		);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -419,14 +434,28 @@ void main(){ v_uv = 0.5 * (pos[gl_VertexID] + 1.0); gl_Position = vec4(pos[gl_Ve
 		gl.uniform1i(gl.getUniformLocation(prog, "u_tex"), 0);
 		gl.uniform3f(
 			gl.getUniformLocation(prog, "u_target"),
-			target.targetH, target.targetC, target.neutral,
+			target.targetH,
+			target.targetC,
+			target.neutral,
 		);
-		gl.uniform3f(gl.getUniformLocation(prog, "u_filterLow"),
-			target.filterLow[0], target.filterLow[1], target.filterLow[2]);
-		gl.uniform3f(gl.getUniformLocation(prog, "u_filterMid"),
-			target.filterMid[0], target.filterMid[1], target.filterMid[2]);
-		gl.uniform3f(gl.getUniformLocation(prog, "u_filterHigh"),
-			target.filterHigh[0], target.filterHigh[1], target.filterHigh[2]);
+		gl.uniform3f(
+			gl.getUniformLocation(prog, "u_filterLow"),
+			target.filterLow[0],
+			target.filterLow[1],
+			target.filterLow[2],
+		);
+		gl.uniform3f(
+			gl.getUniformLocation(prog, "u_filterMid"),
+			target.filterMid[0],
+			target.filterMid[1],
+			target.filterMid[2],
+		);
+		gl.uniform3f(
+			gl.getUniformLocation(prog, "u_filterHigh"),
+			target.filterHigh[0],
+			target.filterHigh[1],
+			target.filterHigh[2],
+		);
 		gl.uniform1f(gl.getUniformLocation(prog, "u_blend"), target.blend);
 		gl.uniform1f(gl.getUniformLocation(prog, "u_mode"), target.mode);
 		gl.viewport(0, 0, width, height);
@@ -458,17 +487,18 @@ void main(){ v_uv = 0.5 * (pos[gl_VertexID] + 1.0); gl_Position = vec4(pos[gl_Ve
  * original at `blend`); mode 1 = Monet hue-pull remap (legacy). Pure and
  * deterministic — the CPU reference mirrors the WGSL/GLSL shaders.
  */
-export function remapInPlace(
-	data: Uint8ClampedArray,
-	target: MonetTarget,
-): void {
+export function remapInPlace(data: Uint8ClampedArray, target: MonetTarget): void {
 	const n = data.length / 4;
 	if (target.mode === 1) {
 		// Monet hue-pull (legacy unified tone).
 		const { targetH, targetC, neutral } = target;
 		for (let i = 0; i < n; i++) {
 			const o = i * 4;
-			const { r: nr, g: ng, b: nb } = remapPixel(
+			const {
+				r: nr,
+				g: ng,
+				b: nb,
+			} = remapPixel(
 				data[o] / 255,
 				data[o + 1] / 255,
 				data[o + 2] / 255,
@@ -517,10 +547,7 @@ export function remapInPlace(
  * the worker-produced blob's size in the result.
  * @internal
  */
-async function probeBlobSize(
-	blob: Blob,
-	win: Window,
-): Promise<{ width: number; height: number }> {
+async function probeBlobSize(blob: Blob, win: Window): Promise<{ width: number; height: number }> {
 	try {
 		if (typeof createImageBitmap !== "function") return { width: 0, height: 0 };
 		const bmp = await createImageBitmap(blob);

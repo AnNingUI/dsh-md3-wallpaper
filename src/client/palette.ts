@@ -193,49 +193,30 @@ function rgbaFromArgb(argb: number, alpha: number): string {
 }
 
 /** One scheme's full dsw token map: 73 static tokens + interaction/scrollbar aliases. */
-function tokensForScheme(
-	palettes: Record<string, TonalPalette>,
-	isDark: boolean,
-): DsTokens {
+function tokensForScheme(palettes: Record<string, TonalPalette>, isDark: boolean): DsTokens {
 	const tokens: DsTokens = {};
 	// Every static family/suffix pair from the shell's :root surface.
 	for (const [family, tonals] of Object.entries(FAMILY_TONALS)) {
 		const palette = palettes[family];
 		for (const [suffix, pair] of Object.entries(tonals)) {
-			tokens[`--dsw-static-${family}-${suffix}`] = hexFromArgb(
-				palette.tone(pair[isDark ? 1 : 0]),
-			);
+			tokens[`--dsw-static-${family}-${suffix}`] = hexFromArgb(palette.tone(pair[isDark ? 1 : 0]));
 		}
 	}
 	// The interaction aliases the shell hard-codes as dark rgba values: carry
 	// them onto MD3 neutral/brand hues so hover/active states follow the theme.
 	const onSurface = isDark ? 90 : 10;
-	tokens["--dsw-alias-interactive-bg-hover"] = rgbaFromArgb(
-		palettes.neutral.tone(onSurface),
-		0.06,
-	);
-	tokens["--dsw-alias-interactive-bg-active"] = rgbaFromArgb(
-		palettes.neutral.tone(onSurface),
-		0.1,
-	);
+	tokens["--dsw-alias-interactive-bg-hover"] = rgbaFromArgb(palettes.neutral.tone(onSurface), 0.06);
+	tokens["--dsw-alias-interactive-bg-active"] = rgbaFromArgb(palettes.neutral.tone(onSurface), 0.1);
 	tokens["--dsw-alias-interactive-bg-hover-accent"] = rgbaFromArgb(
 		palettes.deepseek.tone(isDark ? 80 : 40),
 		0.14,
 	);
 	// Scrollbar thumb aliases: restate them on the neutral ramp so the thumb
 	// matches the surface depth.
-	tokens["--dsw-alias-scrollbar-bg-l1"] = hexFromArgb(
-		palettes.neutral.tone(isDark ? 26 : 90),
-	);
-	tokens["--dsw-alias-scrollbar-bg-l2"] = hexFromArgb(
-		palettes.neutral.tone(isDark ? 32 : 84),
-	);
-	tokens["--dsw-alias-scrollbar-hover-l1"] = hexFromArgb(
-		palettes.neutral.tone(isDark ? 40 : 74),
-	);
-	tokens["--dsw-alias-scrollbar-hover-l2"] = hexFromArgb(
-		palettes.neutral.tone(isDark ? 45 : 68),
-	);
+	tokens["--dsw-alias-scrollbar-bg-l1"] = hexFromArgb(palettes.neutral.tone(isDark ? 26 : 90));
+	tokens["--dsw-alias-scrollbar-bg-l2"] = hexFromArgb(palettes.neutral.tone(isDark ? 32 : 84));
+	tokens["--dsw-alias-scrollbar-hover-l1"] = hexFromArgb(palettes.neutral.tone(isDark ? 40 : 74));
+	tokens["--dsw-alias-scrollbar-hover-l2"] = hexFromArgb(palettes.neutral.tone(isDark ? 45 : 68));
 	tokens["--dsw-alias-label-primary-inverted"] = hexFromArgb(
 		palettes.neutral.tone(isDark ? 100 : 0),
 	);
@@ -287,30 +268,16 @@ export function buildMdSysTokens(
 	}
 	// M3 surface-container roles (the npm 0.3.0 Scheme predates them; the spec
 	// tonal tables are fixed): lowest/low/container/high/highest.
-	tokens["--md-sys-color-surface-container-lowest"] = hexFromArgb(
-		neutral.tone(isDark ? 4 : 100),
-	);
-	tokens["--md-sys-color-surface-container-low"] = hexFromArgb(
-		neutral.tone(isDark ? 10 : 96),
-	);
-	tokens["--md-sys-color-surface-container"] = hexFromArgb(
-		neutral.tone(isDark ? 12 : 94),
-	);
-	tokens["--md-sys-color-surface-container-high"] = hexFromArgb(
-		neutral.tone(isDark ? 17 : 92),
-	);
-	tokens["--md-sys-color-surface-container-highest"] = hexFromArgb(
-		neutral.tone(isDark ? 22 : 90),
-	);
+	tokens["--md-sys-color-surface-container-lowest"] = hexFromArgb(neutral.tone(isDark ? 4 : 100));
+	tokens["--md-sys-color-surface-container-low"] = hexFromArgb(neutral.tone(isDark ? 10 : 96));
+	tokens["--md-sys-color-surface-container"] = hexFromArgb(neutral.tone(isDark ? 12 : 94));
+	tokens["--md-sys-color-surface-container-high"] = hexFromArgb(neutral.tone(isDark ? 17 : 92));
+	tokens["--md-sys-color-surface-container-highest"] = hexFromArgb(neutral.tone(isDark ? 22 : 90));
 	// M3 surface-dim / surface-bright roles (also absent from the npm Scheme):
 	// the dimmed base sits two tones below the surface baseline, the bright base
 	// two above, so floating cards can rest between scrim and the container ramp.
-	tokens["--md-sys-color-surface-dim"] = hexFromArgb(
-		neutral.tone(isDark ? 6 : 87),
-	);
-	tokens["--md-sys-color-surface-bright"] = hexFromArgb(
-		neutral.tone(isDark ? 24 : 98),
-	);
+	tokens["--md-sys-color-surface-dim"] = hexFromArgb(neutral.tone(isDark ? 6 : 87));
+	tokens["--md-sys-color-surface-bright"] = hexFromArgb(neutral.tone(isDark ? 24 : 98));
 	// M3 surface-tint role: the spec ties it to the primary role (the "ink" that
 	// tints elevated surfaces). The npm Scheme has no property for it, so it is
 	// aliased onto the scheme's own primary rather than a hard-coded hue.

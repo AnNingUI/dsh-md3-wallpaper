@@ -123,46 +123,34 @@ export function cam16FromArgb(argb: number): { hue: number; chroma: number; j: n
 	const eHue = 0.25 * (Math.cos((huePrime * Math.PI) / 180.0 + 2.0) + 3.8);
 	const p1 = (50000.0 / 13.0) * eHue * CAM16_VC.nc * CAM16_VC.ncb;
 	const t = (p1 * Math.sqrt(a * a + b * b)) / (u + 0.305);
-	const alpha =
-		Math.pow(t, 0.9) * Math.pow(1.64 - Math.pow(0.29, CAM16_VC.n), 0.73);
+	const alpha = Math.pow(t, 0.9) * Math.pow(1.64 - Math.pow(0.29, CAM16_VC.n), 0.73);
 	const chroma = alpha * Math.sqrt(j / 100.0);
 	return { hue, chroma, j };
 }
 
 /** CAM16 inverse: {hue, chroma, j} -> ARGB integer. */
 export function cam16ViewedToArgb(hue: number, chroma: number, j: number): number {
-	const alpha =
-		chroma === 0.0 || j === 0.0 ? 0.0 : chroma / Math.sqrt(j / 100.0);
-	const t = Math.pow(
-		alpha / Math.pow(1.64 - Math.pow(0.29, CAM16_VC.n), 0.73),
-		1.0 / 0.9,
-	);
+	const alpha = chroma === 0.0 || j === 0.0 ? 0.0 : chroma / Math.sqrt(j / 100.0);
+	const t = Math.pow(alpha / Math.pow(1.64 - Math.pow(0.29, CAM16_VC.n), 0.73), 1.0 / 0.9);
 	const hRad = (hue * Math.PI) / 180.0;
 	const eHue = 0.25 * (Math.cos(hRad + 2.0) + 3.8);
-	const ac =
-		CAM16_VC.aw *
-		Math.pow(j / 100.0, 1.0 / CAM16_VC.c / CAM16_VC.z);
+	const ac = CAM16_VC.aw * Math.pow(j / 100.0, 1.0 / CAM16_VC.c / CAM16_VC.z);
 	const p1 = eHue * (50000.0 / 13.0) * CAM16_VC.nc * CAM16_VC.ncb;
 	const p2 = ac / CAM16_VC.nbb;
 	const hSin = Math.sin(hRad);
 	const hCos = Math.cos(hRad);
-	const gamma =
-		(23.0 * (p2 + 0.305) * t) /
-		(23.0 * p1 + 11.0 * t * hCos + 108.0 * t * hSin);
+	const gamma = (23.0 * (p2 + 0.305) * t) / (23.0 * p1 + 11.0 * t * hCos + 108.0 * t * hSin);
 	const a = gamma * hCos;
 	const b = gamma * hSin;
 	const rA = (460.0 * p2 + 451.0 * a + 288.0 * b) / 1403.0;
 	const gA = (460.0 * p2 - 891.0 * a - 261.0 * b) / 1403.0;
 	const bA = (460.0 * p2 - 220.0 * a - 6300.0 * b) / 1403.0;
 	const rCBase = Math.max(0, (27.13 * Math.abs(rA)) / (400.0 - Math.abs(rA)));
-	const rC =
-		signum(rA) * (100.0 / CAM16_VC.fl) * Math.pow(rCBase, 1.0 / 0.42);
+	const rC = signum(rA) * (100.0 / CAM16_VC.fl) * Math.pow(rCBase, 1.0 / 0.42);
 	const gCBase = Math.max(0, (27.13 * Math.abs(gA)) / (400.0 - Math.abs(gA)));
-	const gC =
-		signum(gA) * (100.0 / CAM16_VC.fl) * Math.pow(gCBase, 1.0 / 0.42);
+	const gC = signum(gA) * (100.0 / CAM16_VC.fl) * Math.pow(gCBase, 1.0 / 0.42);
 	const bCBase = Math.max(0, (27.13 * Math.abs(bA)) / (400.0 - Math.abs(bA)));
-	const bC =
-		signum(bA) * (100.0 / CAM16_VC.fl) * Math.pow(bCBase, 1.0 / 0.42);
+	const bC = signum(bA) * (100.0 / CAM16_VC.fl) * Math.pow(bCBase, 1.0 / 0.42);
 	const rF = rC / CAM16_VC.rgbD[0];
 	const gF = gC / CAM16_VC.rgbD[1];
 	const bF = bC / CAM16_VC.rgbD[2];

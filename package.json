@@ -10,15 +10,15 @@
 		"preview",
 		"README.md"
 	],
-	"publishConfig": {
-		"access": "public"
-	},
 	"type": "module",
 	"main": "lib/index.js",
 	"exports": {
 		".": "./lib/index.js",
 		"./client": "./lib/client.js",
 		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"access": "public"
 	},
 	"scripts": {
 		"build": "tsdown && node scripts/inline-worker.mjs",

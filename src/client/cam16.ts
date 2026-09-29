@@ -27,13 +27,21 @@ export function linearToSrgb(v: number): number {
 }
 
 /** sRGB (0..1) -> CAM16/HCT J, C, h. */
-export function rgbToJch(r: number, g: number, b: number): {
+export function rgbToJch(
+	r: number,
+	g: number,
+	b: number,
+): {
 	j: number;
 	c: number;
 	h: number;
 } {
 	const argb =
-		((255 << 24) | ((Math.round(r * 255) & 255) << 16) | ((Math.round(g * 255) & 255) << 8) | (Math.round(b * 255) & 255)) >>> 0;
+		((255 << 24) |
+			((Math.round(r * 255) & 255) << 16) |
+			((Math.round(g * 255) & 255) << 8) |
+			(Math.round(b * 255) & 255)) >>>
+		0;
 	const { hue, chroma, j } = cam16FromArgb(argb);
 	return { j, c: chroma, h: hue };
 }

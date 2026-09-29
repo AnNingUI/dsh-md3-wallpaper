@@ -76,8 +76,7 @@ export function loadState(): WallpaperState | null {
 		const parsed: unknown = JSON.parse(raw);
 		if (typeof parsed !== "object" || parsed === null) return null;
 		const state = parsed as Partial<WallpaperState>;
-		if (typeof state.source !== "number" || !Number.isFinite(state.source))
-			return null;
+		if (typeof state.source !== "number" || !Number.isFinite(state.source)) return null;
 		if (
 			typeof state.tokens !== "object" ||
 			state.tokens === null ||
@@ -85,17 +84,12 @@ export function loadState(): WallpaperState | null {
 			state.mdSys === null
 		)
 			return null;
-		if (state.wallpaper !== null && typeof state.wallpaper !== "string")
-			return null;
+		if (state.wallpaper !== null && typeof state.wallpaper !== "string") return null;
 		// Newer field: a stale IndexedDB key is harmless (read resolves null).
-		if (
-			state.recoloredBlobId !== undefined &&
-			typeof state.recoloredBlobId !== "string"
-		)
+		if (state.recoloredBlobId !== undefined && typeof state.recoloredBlobId !== "string")
 			return null;
 		// Older persisted records predate presets: default to the first preset.
-		if (typeof state.preset !== "string" && state.wallpaper === null)
-			state.preset = DEFAULT_PRESET;
+		if (typeof state.preset !== "string" && state.wallpaper === null) state.preset = DEFAULT_PRESET;
 		if (typeof state.preset !== "string") state.preset = null;
 		if (typeof state.recoloredBlobId !== "string") state.recoloredBlobId = null;
 		return state as WallpaperState;
@@ -153,8 +147,7 @@ export async function processWallpaper(file: File): Promise<WallpaperState> {
 		canvas.width = width;
 		canvas.height = height;
 		const context = canvas.getContext("2d");
-		if (context === null)
-			throw new Error("md3-wallpaper: canvas 2d context unavailable");
+		if (context === null) throw new Error("md3-wallpaper: canvas 2d context unavailable");
 		context.drawImage(bitmap, 0, 0, width, height);
 		const imageData = context.getImageData(0, 0, width, height);
 		const source = extractSourceFromImage(imageData);
@@ -211,13 +204,11 @@ export function monetTargetFromSource(
 	target.mode = mode;
 	if (mdSys) {
 		target.filterLow = hexToRgb01(
-			mdSys["--md-sys-color-surface-container-lowest"] ??
-				(dark ? "#141218" : "#f7f2fa"),
+			mdSys["--md-sys-color-surface-container-lowest"] ?? (dark ? "#141218" : "#f7f2fa"),
 		);
 		target.filterMid = hexToRgb01(mdSys["--md-sys-color-primary"] ?? "#6750a4");
 		target.filterHigh = hexToRgb01(
-			mdSys["--md-sys-color-surface-container-high"] ??
-				(dark ? "#1d3668" : "#ece6f0"),
+			mdSys["--md-sys-color-surface-container-high"] ?? (dark ? "#1d3668" : "#ece6f0"),
 		);
 		target.blend = blend;
 	}

@@ -64,9 +64,7 @@ export function detectGpu(win: Window = globalThis as unknown as Window): GpuKin
  * for the webp type, which fails the prefix check and forces jpeg.
  * @param win - window; default globalThis.
  */
-export function canEncode(
-	win: Window = globalThis as unknown as Window,
-): ImageFormat {
+export function canEncode(win: Window = globalThis as unknown as Window): ImageFormat {
 	try {
 		const canvas = win.document?.createElement("canvas");
 		if (!canvas || typeof canvas.toDataURL !== "function") return "jpeg";

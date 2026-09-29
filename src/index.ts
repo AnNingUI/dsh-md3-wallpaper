@@ -5,5 +5,5 @@
  */
 
 export function apply(): void {
-  // No host-side services, events, or model requests.
+	// No host-side services, events, or model requests.
 }

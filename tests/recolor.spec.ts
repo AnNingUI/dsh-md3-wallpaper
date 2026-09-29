@@ -15,17 +15,8 @@ import {
 	linearToSrgb,
 	remapPixel,
 } from "../src/client/cam16.ts";
-import {
-	canEncode,
-	canRecolor,
-	detectGpu,
-	hasGpu,
-	mimeFor,
-} from "../src/client/gpu.ts";
-import {
-	remapInPlace,
-	targetFromArgs,
-} from "../src/client/recolor.ts";
+import { canEncode, canRecolor, detectGpu, hasGpu, mimeFor } from "../src/client/gpu.ts";
+import { remapInPlace, targetFromArgs } from "../src/client/recolor.ts";
 
 describe("gpu.ts", () => {
 	it("classifies GPU availability purely", () => {
@@ -106,9 +97,18 @@ describe("recolor.ts", () => {
 
 	it("remaps a small RGBA buffer in place, preserving alpha", () => {
 		const data = new Uint8ClampedArray([
-			255, 0, 0, 255, // red
-			0, 255, 0, 200, // green with alpha 200
-			0, 0, 0, 255, // black
+			255,
+			0,
+			0,
+			255, // red
+			0,
+			255,
+			0,
+			200, // green with alpha 200
+			0,
+			0,
+			0,
+			255, // black
 		]);
 		const target = targetFromArgs(120, 60, 24);
 		remapInPlace(data, target);
