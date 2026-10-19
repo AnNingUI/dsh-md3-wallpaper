@@ -238,8 +238,20 @@ export function apply(ctx: Context): void {
 		writtenKeys.add(key);
 	};
 
-	/** One preset's backdrop gradient, generated from the live md-sys roles. */
-	const presetBackdrop = (id: string, sys: Record<string, string>, dark: boolean): string => {
+	/**
+	 * One preset's backdrop, split into the IMAGE layers and the base COLOUR.
+	 *
+	 * A `background-image` list may only contain images: appending a bare colour
+	 * (`#0f0e11`, `rgba(...)`) as a "layer" makes the whole declaration invalid,
+	 * which is how the wallpaper silently vanished — the browser drops the
+	 * entire `background-image` and falls back to `none`. The base tone is
+	 * therefore returned separately and written to `background-color`.
+	 */
+	const presetBackdrop = (
+		id: string,
+		sys: Record<string, string>,
+		dark: boolean,
+	): { image: string; color: string } => {
 		const primary = sys["--md-sys-color-primary"] ?? "#6750a4";
 		const secondary = sys["--md-sys-color-secondary"] ?? "#625b71";
 		const tertiary = sys["--md-sys-color-tertiary"] ?? "#7d5260";
@@ -249,31 +261,52 @@ export function apply(ctx: Context): void {
 		const veil = dark ? "rgba(0, 0, 0, 0.38)" : "rgba(0, 0, 0, 0.16)";
 		switch (id) {
 			case "monet-sunset":
-				return `linear-gradient(160deg, ${primary} 0%, ${tertiary} 70%, ${surface} 140%), ${veil}`;
+				return {
+					image: `linear-gradient(160deg, ${primary} 0%, ${tertiary} 70%, ${surface} 140%), ${veil}`,
+					color: surface,
+				};
 			case "monet-ocean":
-				return `radial-gradient(120% 90% at 20% 10%, ${secondary} 0%, transparent 60%), radial-gradient(120% 90% at 85% 90%, ${primary} 0%, transparent 65%), ${surface}`;
+				return {
+					image: `radial-gradient(120% 90% at 20% 10%, ${secondary} 0%, transparent 60%), radial-gradient(120% 90% at 85% 90%, ${primary} 0%, transparent 65%)`,
+					color: surface,
+				};
 			case "monet-mono":
-				return `linear-gradient(180deg, ${surface} 0%, ${container} 100%), ${veil}`;
+				return {
+					image: `linear-gradient(180deg, ${surface} 0%, ${container} 100%), ${veil}`,
+					color: surface,
+				};
 			case "monet-mesh":
 			default:
-				return `radial-gradient(110% 90% at 12% 8%, ${primary} 0%, transparent 58%), radial-gradient(110% 90% at 88% 16%, ${secondary} 0%, transparent 56%), radial-gradient(120% 100% at 55% 105%, ${tertiary} 0%, transparent 62%), ${surface}`;
+				return {
+					image: `radial-gradient(110% 90% at 12% 8%, ${primary} 0%, transparent 58%), radial-gradient(110% 90% at 88% 16%, ${secondary} 0%, transparent 56%), radial-gradient(120% 100% at 55% 105%, ${tertiary} 0%, transparent 62%)`,
+					color: surface,
+				};
 		}
 	};
 
-	const backdropFor = (dark: boolean): string => {
+	/**
+	 * The current backdrop, split into IMAGE layers and the base COLOUR (see
+	 * presetBackdrop: a colour is not a valid `background-image` layer).
+	 */
+	const backdropFor = (dark: boolean): { image: string; color: string } => {
 		const sys = dark ? state.mdSys.dark : state.mdSys.light;
 		// MD3 wallpaper-as-atmosphere: a light neutral tint over the image so
 		// the wallpaper is legible where the canvas peeks through, without the
 		// heavy surface-color veil that previously buried it. Panels stay
 		// opaque (surface-container), so the tone comes from Monet, not from
 		// forcing the image through the chrome.
-		const veil = dark ? 0.78 : 0.78;
+		// The tint only has to keep text legible where the image itself is
+		// bright; the panes above carry the real contrast (opaque by default,
+		// frosted glass in show-bg mode). 0.78 buried the wallpaper almost
+		// completely, so the veil is now a light wash.
+		const veil = dark ? 0.34 : 0.18;
 		const tint = dark ? "#0a0a0e" : "#ffffff";
 		const scrim = `linear-gradient(color-mix(in srgb, ${tint} ${veil * 100}%, transparent))`;
+		const base = sys["--md-sys-color-surface-container-lowest"] ?? (dark ? "#141218" : "#f7f2fa");
 		// The image layer rides a dedicated CSS var so it can be swapped
 		// independently of the scrim geometry/elevation in --md3-backdrop.
 		if (recoloredUrl || (state.wallpaper !== null && canRecolor(gpuKind))) {
-			return `${scrim}, var(--md3-image-bg)`;
+			return { image: `${scrim}, var(--md3-image-bg)`, color: base };
 		}
 		if (state.preset !== null && WALLPAPER_PRESETS.some((p) => p.id === state.preset)) {
 			return presetBackdrop(state.preset, sys, dark);
@@ -281,7 +314,7 @@ export function apply(ctx: Context): void {
 		const from = sys["--md-sys-color-surface-container-lowest"] ?? "#ffffff";
 		const mid = sys["--md-sys-color-surface-container"] ?? from;
 		const to = sys["--md-sys-color-primary-container"] ?? "#6750a4";
-		return `linear-gradient(160deg, ${from} 0%, ${mid} 55%, ${to} 130%)`;
+		return { image: `linear-gradient(160deg, ${from} 0%, ${mid} 55%, ${to} 130%)`, color: from };
 	};
 
 	/** The current wallpaper image URL (`url(...)`) or `none` when hidden. */
@@ -301,8 +334,12 @@ export function apply(ctx: Context): void {
 		// Dedicated image layer: swap the wallpaper URL independent of the
 		// scrim/surface declared in --md3-backdrop.
 		setVar("--md3-image-bg", imageFor());
-		setVar("--md3-backdrop", backdropFor(dark));
+		const backdrop = backdropFor(dark);
+		setVar("--md3-backdrop", backdrop.image);
 		setVar("background-image", "var(--md3-backdrop)");
+		// The base tone is a COLOUR, so it rides background-color; putting it
+		// in the image list would invalidate the whole background-image.
+		setVar("background-color", backdrop.color);
 		// Backdrop blur is driven by the skin-center's --dsw-skin-scrim
 		// (0..1): 0 → no blur, 1 → 100px. The browser re-rasterizes the
 		// backdrop-filter live as the control moves — no JS wiring needed.

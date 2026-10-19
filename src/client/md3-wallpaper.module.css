@@ -105,8 +105,12 @@ body[data-dsh-md3-wallpaper] {
 	--dsw-alias-markdown-citation: var(--md-sys-color-surface-container-high);
 	--dsw-alias-markdown-tag: var(--md-sys-color-surface-container);
 	--dsw-alias-markdown-placeholder: var(--md-sys-color-surface-container);
-	--dsw-alias-markdown-code-segment-selected: var(--md-sys-color-primary-container);
-	--dsw-alias-markdown-code-segment-unselected: var(--md-sys-color-surface-container-low);
+	--dsw-alias-markdown-code-segment-selected: var(
+		--md-sys-color-primary-container
+	);
+	--dsw-alias-markdown-code-segment-unselected: var(
+		--md-sys-color-surface-container-low
+	);
 }
 
 /* --- Markdown alias: dark -------------------------------------------------
@@ -119,14 +123,20 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 	--dsw-alias-label-tertiary: var(--md-sys-color-on-surface-variant);
 	--dsw-alias-label-primary-dimmed: var(--md-sys-color-on-surface-variant);
 
-	--dsw-alias-markdown-code-block-banner: var(--md-sys-color-surface-container-high);
+	--dsw-alias-markdown-code-block-banner: var(
+		--md-sys-color-surface-container-high
+	);
 	--dsw-alias-markdown-code-block: var(--md-sys-color-surface-container);
 	--dsw-alias-markdown-inline-code: var(--md-sys-color-surface-container-high);
 	--dsw-alias-markdown-citation: var(--md-sys-color-surface-container-high);
 	--dsw-alias-markdown-tag: var(--md-sys-color-surface-container);
 	--dsw-alias-markdown-placeholder: var(--md-sys-color-surface-container);
-	--dsw-alias-markdown-code-segment-selected: var(--md-sys-color-primary-container);
-	--dsw-alias-markdown-code-segment-unselected: var(--md-sys-color-surface-container-low);
+	--dsw-alias-markdown-code-segment-selected: var(
+		--md-sys-color-primary-container
+	);
+	--dsw-alias-markdown-code-segment-unselected: var(
+		--md-sys-color-surface-container-low
+	);
 }
 
 /* --- Organic chrome: blossom FAB -------------------------------------------
@@ -331,11 +341,19 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 }
 
 .md3MenuRow:hover {
-	background: color-mix(in srgb, var(--md-sys-color-on-surface, #1d1b20) 8%, transparent);
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface, #1d1b20) 8%,
+		transparent
+	);
 }
 
 .md3MenuRow:active {
-	background: color-mix(in srgb, var(--md-sys-color-on-surface, #1d1b20) 14%, transparent);
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface, #1d1b20) 14%,
+		transparent
+	);
 }
 
 .md3MenuRow:focus-visible {
@@ -380,9 +398,17 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 	align-items: stretch;
 	width: 100%;
 	border-radius: 12px;
-	background: color-mix(in srgb, var(--md-sys-color-secondary-container, #e8def8) 70%, transparent);
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-secondary-container, #e8def8) 70%,
+		transparent
+	);
 	border: 1px solid
-		color-mix(in srgb, var(--md-sys-color-outline-variant, #cac4d0) 55%, transparent);
+		color-mix(
+			in srgb,
+			var(--md-sys-color-outline-variant, #cac4d0) 55%,
+			transparent
+		);
 	overflow: hidden;
 }
 
@@ -432,7 +458,11 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 	flex: none;
 	width: 1px;
 	align-self: stretch;
-	background: color-mix(in srgb, var(--md-sys-color-outline, #79747e) 55%, transparent);
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-outline, #79747e) 55%,
+		transparent
+	);
 }
 
 .md3SplitTrail {
@@ -510,7 +540,11 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 }
 
 .md3SplitOption:hover {
-	background: color-mix(in srgb, var(--md-sys-color-on-surface, #1d1b20) 8%, transparent);
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface, #1d1b20) 8%,
+		transparent
+	);
 }
 
 .md3SplitOption:focus-visible {
@@ -556,7 +590,10 @@ body[data-dsh-md3-wallpaper]
 	fill: currentColor;
 }
 
-body[data-dsh-md3-wallpaper] [class*="logoRow"] svg [stroke]:not([stroke="none"]) {
+body[data-dsh-md3-wallpaper]
+	[class*="logoRow"]
+	svg
+	[stroke]:not([stroke="none"]) {
 	stroke: currentColor;
 }
 
@@ -598,11 +635,13 @@ body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"]) [class*="logoRow"] {
 	border-radius: 8px;
 }
 
-body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"]) [class*="searchResult"] {
+body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"])
+	[class*="searchResult"] {
 	border-radius: 8px;
 }
 
-body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"]) ::-webkit-scrollbar-thumb {
+body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"])
+	::-webkit-scrollbar-thumb {
 	border-radius: 999px;
 }
 
@@ -612,8 +651,12 @@ body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"]) .aionui-root button {
 	border-radius: 999px;
 }
 
-body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"]) .aionui-root [class*="treeRow"],
-body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"]) .aionui-root [class*="fileRow"] {
+body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"])
+	.aionui-root
+	[class*="treeRow"],
+body[data-dsh-md3-wallpaper]:not([data-md3-shape="off"])
+	.aionui-root
+	[class*="fileRow"] {
 	border-radius: 8px;
 }
 
@@ -655,9 +698,13 @@ body[data-dsh-md3-wallpaper] {
      ladder (base skin's bluish-100/750 keeps the pill gray; brand hue is
      reserved for -active-accent), hover sits between fill and active. */
 	--dsw-specific-sidebar-fill: var(--md-sys-color-surface-container-low);
-	--dsw-specific-sidebar-nav-item-active: var(--md-sys-color-surface-container-high);
+	--dsw-specific-sidebar-nav-item-active: var(
+		--md-sys-color-surface-container-high
+	);
 	--dsw-specific-sidebar-nav-item-hover: var(--md-sys-color-surface-container);
-	--dsw-specific-sidebar-nav-item-active-accent: var(--md-sys-color-primary-container);
+	--dsw-specific-sidebar-nav-item-active-accent: var(
+		--md-sys-color-primary-container
+	);
 
 	/* Floating layers keep the next surface step for readable separation. Bubble
      surfaces are brand-tinted in the base skin (deepseek-50/-200 → primary
@@ -668,54 +715,73 @@ body[data-dsh-md3-wallpaper] {
 }
 
 /* --- Pane surfaces (light): MD3 opaque by default; frosted when "show bg".
-   The wallpaper lives on body. With show-bg off (default) the layout keeps
-   MD3 opaque surface ladder; with show-bg on the columns turn translucent
-   frosted glass so the wallpaper glows through (Miku-style, MD3 palette). */
+   The wallpaper lives on body as background-image; everything above it must
+   stop painting an opaque plate for it to show. From dsh 0.2.1 the AppFrame
+   no longer carries `[data-pane]`; the real DOM under #root is:
 
-body[data-dsh-md3-wallpaper] [data-pane="sidebar"] > div {
+     #root > [data-slot] > .frame(grid)
+        ├ .sidebarCol    (class prefix keeps the literal name, e.g. pI_x6G_sidebarCol)
+        ├ .centerCol     [data-dsh-center-col]
+        ├ .rightbarCol   [data-rightbar-col]
+        └ .overlayLayer  [data-shell-overlay]
+
+   The columns carry no data-* marker (except the right one), so the sidebar
+   and centre are addressed by their CSS-module name suffix, which the build
+   keeps verbatim. The frame itself paints --dsw-alias-bg-base opaque. */
+
+body[data-dsh-md3-wallpaper] [class*="sidebarCol"] {
 	background: var(--md-sys-color-surface-container-low);
 }
-body[data-dsh-md3-wallpaper] [data-pane="conversation"] {
+body[data-dsh-md3-wallpaper] [data-dsh-center-col] {
 	background: var(--md-sys-color-surface-container);
 }
-body[data-dsh-md3-wallpaper] [data-pane="details"] {
+body[data-dsh-md3-wallpaper] [data-rightbar-col] {
 	background: var(--md-sys-color-surface-container-high);
 }
 
-/* Show-background mode: frosted translucent panes + transparent frame layer
-   (the dsh layout container between the panes and body that otherwise paints
-   an opaque white over the wallpaper). !important beats the shell's own
-   data-pane / centerCol layout backgrounds. */
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-pane="sidebar"] > div {
+/* Show-background mode: the frame's own plate and the conversation root both
+   paint --dsw-alias-bg-base, so the frame is made transparent and the token
+   re-bound to a translucent colour inside #root. That is what actually lets
+   the wallpaper through; restyling the individual columns is not enough
+   because the frame behind them is opaque. */
+/* Show-background mode. Three opaque plates stack above the wallpaper on the
+   new shell: the frame (#root > [data-slot] > .frame), the conversation root
+   (the [data-phase] element, which paints --dsw-alias-bg-base), and the two
+   side columns. Rebinding --dsw-alias-bg-base inside #root is NOT enough: the
+   body-level declaration of that token wins the cascade, so every plate is
+   given an explicit translucent background instead. */
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] #root,
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] #root > [data-slot],
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [class*="frame"],
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-phase] {
+	background: transparent !important;
+}
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [class*="sidebarCol"] {
 	background: color-mix(
 		in srgb,
 		var(--md-sys-color-surface-container-low) 55%,
 		transparent
 	) !important;
 	backdrop-filter: blur(12px) !important;
-	-webkit-backdrop-filter: blur(12px) !important;
 }
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-pane="conversation"] {
-	background: color-mix(in srgb, var(--md-sys-color-surface-container) 58%, transparent) !important;
-	backdrop-filter: blur(10px) !important;
-	-webkit-backdrop-filter: blur(10px) !important;
-}
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-pane="details"] {
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-dsh-center-col] {
 	background: color-mix(
 		in srgb,
-		var(--md-sys-color-surface-container-high) 60%,
+		var(--md-sys-color-surface-container) 58%,
+		transparent
+	) !important;
+	backdrop-filter: blur(10px) !important;
+}
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-rightbar-col] {
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-surface-container-high) 58%,
 		transparent
 	) !important;
 	backdrop-filter: blur(12px) !important;
-	-webkit-backdrop-filter: blur(12px) !important;
 }
-/* The frame container (dsh layout) must not paint opaque over the backdrop. */
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [class*="frame"] {
-	background: transparent !important;
-}
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [class*="frame"] > div {
-	background: transparent !important;
-}
+/* The bottom row and overlay layer keep painting the base plate; leave them
+   opaque so docks and dialogs stay readable over the frosted panes. */
 
 /* --- Alias + specific surface: MD3 elevation ladder (dark) ------------------
    Dark keeps the mirrored ladder one level deeper for the night look. The
@@ -733,67 +799,84 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 	--dsw-specific-login-input: var(--md-sys-color-surface-container-high);
 
 	--dsw-specific-sidebar-fill: var(--md-sys-color-surface-container-low);
-	--dsw-specific-sidebar-nav-item-active: var(--md-sys-color-surface-container-high);
+	--dsw-specific-sidebar-nav-item-active: var(
+		--md-sys-color-surface-container-high
+	);
 	--dsw-specific-sidebar-nav-item-hover: var(--md-sys-color-surface-container);
-	--dsw-specific-sidebar-nav-item-active-accent: var(--md-sys-color-primary-container);
+	--dsw-specific-sidebar-nav-item-active-accent: var(
+		--md-sys-color-primary-container
+	);
 
 	--dsw-specific-bubble: var(--md-sys-color-primary-container);
 	--dsw-specific-menu: var(--md-sys-color-surface-container-high);
 	--dsw-specific-tip: var(--md-sys-color-surface-container);
 }
 
-body[data-dsh-md3-wallpaper][data-ds-dark-theme] [data-pane="sidebar"] > div {
+body[data-dsh-md3-wallpaper][data-ds-dark-theme] [class*="sidebarCol"] {
 	background: var(--md-sys-color-surface-container-low);
 }
-body[data-dsh-md3-wallpaper][data-ds-dark-theme] [data-pane="conversation"] {
+body[data-dsh-md3-wallpaper][data-ds-dark-theme] [data-dsh-center-col] {
 	background: var(--md-sys-color-surface-container);
 }
-body[data-dsh-md3-wallpaper][data-ds-dark-theme] [data-pane="details"] {
+body[data-dsh-md3-wallpaper][data-ds-dark-theme] [data-rightbar-col] {
 	background: var(--md-sys-color-surface-container-high);
 }
 
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme] #root,
 body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
-	[data-pane="sidebar"]
-	> div {
+	#root
+	> [data-slot],
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
+	[class*="frame"],
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
+	[data-phase] {
+	background: transparent !important;
+}
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
+	[class*="sidebarCol"] {
 	background: color-mix(
 		in srgb,
 		var(--md-sys-color-surface-container-low) 68%,
 		transparent
 	) !important;
 	backdrop-filter: blur(12px) !important;
-	-webkit-backdrop-filter: blur(12px) !important;
 }
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme] [data-pane="conversation"] {
-	background: color-mix(in srgb, var(--md-sys-color-surface-container) 72%, transparent) !important;
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
+	[data-dsh-center-col] {
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-surface-container) 72%,
+		transparent
+	) !important;
 	backdrop-filter: blur(10px) !important;
-	-webkit-backdrop-filter: blur(10px) !important;
 }
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme] [data-pane="details"] {
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
+	[data-rightbar-col] {
 	background: color-mix(
 		in srgb,
 		var(--md-sys-color-surface-container-high) 74%,
 		transparent
 	) !important;
 	backdrop-filter: blur(12px) !important;
-	-webkit-backdrop-filter: blur(12px) !important;
-}
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme] [class*="frame"],
-body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme] [class*="frame"] > div {
-	background: transparent !important;
 }
 
 /* Composer seat: frosted elevated surface so the wallpaper glows behind the
    typing line while the input stays readable. */
 div[data-composer-seat] {
-	background: radial-gradient(
-		circle at center,
-		var(--dsw-alias-bg-base) 0%,
-		color-mix(in srgb, var(--md-sys-color-surface-container-high) 78%, transparent) 50%,
-		transparent 70%
-	) !important;
+	background: transparent !important;
 	margin-left: 12px;
 	margin-right: 12px;
 	border-radius: 25% 25% 12.5% 12.5%;
+}
+div[class$="_root"] > div[class$="_dock"] {
+	padding: 0px 5px 2px 5px;
+	background: linear-gradient(
+		var(--md-sys-color-surface-container-high),
+		99%,
+		transparent
+	) !important;
+	/* 左下-右下圆角 2px */
+	border-radius: 5px 5px 12px 12px;
 }
 
 /* --- Interaction + button aliases: MD3 (light) -----------------------------
@@ -819,7 +902,9 @@ body[data-dsh-md3-wallpaper] {
 		var(--md-sys-color-primary) 16%,
 		transparent
 	);
-	--dsw-alias-interactive-bg-hover-solid: var(--md-sys-color-surface-container-high);
+	--dsw-alias-interactive-bg-hover-solid: var(
+		--md-sys-color-surface-container-high
+	);
 	--dsw-alias-interactive-bg-hover-danger: color-mix(
 		in srgb,
 		var(--md-sys-color-error) 10%,
@@ -898,7 +983,9 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 		var(--md-sys-color-primary) 22%,
 		transparent
 	);
-	--dsw-alias-interactive-bg-hover-solid: var(--md-sys-color-surface-container-high);
+	--dsw-alias-interactive-bg-hover-solid: var(
+		--md-sys-color-surface-container-high
+	);
 	--dsw-alias-interactive-bg-hover-danger: color-mix(
 		in srgb,
 		var(--md-sys-color-error) 14%,
@@ -968,25 +1055,65 @@ body[data-dsh-md3-wallpaper] {
 	/* Borders keep the base skin's alpha LADDER (hairline → pronounced): the
      rungs are opacities of the outline role, not solid outline colors, so
      the 0.04..0.16 (light) / 0.06..0.2 (dark) hierarchy survives. */
-	--dsw-alias-border-l1: color-mix(in srgb, var(--md-sys-color-outline) 15%, transparent);
-	--dsw-alias-border-l2: color-mix(in srgb, var(--md-sys-color-outline) 32%, transparent);
+	--dsw-alias-border-l1: color-mix(
+		in srgb,
+		var(--md-sys-color-outline) 15%,
+		transparent
+	);
+	--dsw-alias-border-l2: color-mix(
+		in srgb,
+		var(--md-sys-color-outline) 32%,
+		transparent
+	);
 	--dsw-alias-border-l2-darkmode-thin: color-mix(
 		in srgb,
 		var(--md-sys-color-outline) 22%,
 		transparent
 	);
-	--dsw-alias-border-l3: color-mix(in srgb, var(--md-sys-color-outline) 38%, transparent);
-	--dsw-alias-border-l4: color-mix(in srgb, var(--md-sys-color-outline) 48%, transparent);
-	--dsw-alias-border-inverted: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-	--dsw-alias-border-inverted2: color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent);
+	--dsw-alias-border-l3: color-mix(
+		in srgb,
+		var(--md-sys-color-outline) 38%,
+		transparent
+	);
+	--dsw-alias-border-l4: color-mix(
+		in srgb,
+		var(--md-sys-color-outline) 48%,
+		transparent
+	);
+	--dsw-alias-border-inverted: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface) 12%,
+		transparent
+	);
+	--dsw-alias-border-inverted2: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface) 18%,
+		transparent
+	);
 
 	/* Overlay masks follow M3's scrim: the photo/shared masks keep the base
      skin's near-opaque ink veil — scrim at the same alpha (0.28/0.14/0.5/0.88)
      so the underlying backdrop stays readable without a hard black sheet. */
-	--dsw-alias-bg-mask-1: color-mix(in srgb, var(--md-sys-color-scrim) 28%, transparent);
-	--dsw-alias-bg-mask-2: color-mix(in srgb, var(--md-sys-color-scrim) 14%, transparent);
-	--dsw-alias-bg-mask-3: color-mix(in srgb, var(--md-sys-color-scrim) 50%, transparent);
-	--dsw-alias-bg-mask-photo: color-mix(in srgb, var(--md-sys-color-scrim) 88%, transparent);
+	--dsw-alias-bg-mask-1: color-mix(
+		in srgb,
+		var(--md-sys-color-scrim) 28%,
+		transparent
+	);
+	--dsw-alias-bg-mask-2: color-mix(
+		in srgb,
+		var(--md-sys-color-scrim) 14%,
+		transparent
+	);
+	--dsw-alias-bg-mask-3: color-mix(
+		in srgb,
+		var(--md-sys-color-scrim) 50%,
+		transparent
+	);
+	--dsw-alias-bg-mask-photo: color-mix(
+		in srgb,
+		var(--md-sys-color-scrim) 88%,
+		transparent
+	);
 	--dsw-alias-bg-mask-drop: color-mix(
 		in srgb,
 		var(--md-sys-color-surface-container) 72%,
@@ -999,13 +1126,19 @@ body[data-dsh-md3-wallpaper] {
      background (100/4) clearly in both themes. */
 	--dsw-alias-bg-module-platform: var(--md-sys-color-surface-variant);
 	--dsw-alias-bg-multi-select: var(--md-sys-color-surface-variant);
-	--dsw-alias-bg-skeleton: color-mix(in srgb, var(--md-sys-color-on-surface) 7%, transparent);
+	--dsw-alias-bg-skeleton: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface) 7%,
+		transparent
+	);
 
 	/* Brand paints with the primary role; its "invert" flips to on-surface ink. */
 	--dsw-alias-brand-primary: var(--md-sys-color-primary);
 	--dsw-alias-brand-primary-invert: var(--md-sys-color-on-surface);
 	--dsw-alias-brand-text: var(--md-sys-color-on-primary);
-	--dsw-alias-brand-primary-new-colorprimary-new-color: var(--md-sys-color-primary);
+	--dsw-alias-brand-primary-new-colorprimary-new-color: var(
+		--md-sys-color-primary
+	);
 
 	/* Status family: business → primary, success → tertiary, warn → secondary,
 	   error → error (the M3 "five palettes" convention this skin follows). */
@@ -1054,22 +1187,62 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 	   white/black): the M3 surface role is exactly the ink pair's reverse. */
 	--dsw-alias-label-primary-foreground: var(--md-sys-color-surface);
 
-	--dsw-alias-border-l1: color-mix(in srgb, var(--md-sys-color-outline) 22%, transparent);
-	--dsw-alias-border-l2: color-mix(in srgb, var(--md-sys-color-outline) 40%, transparent);
+	--dsw-alias-border-l1: color-mix(
+		in srgb,
+		var(--md-sys-color-outline) 22%,
+		transparent
+	);
+	--dsw-alias-border-l2: color-mix(
+		in srgb,
+		var(--md-sys-color-outline) 40%,
+		transparent
+	);
 	--dsw-alias-border-l2-darkmode-thin: color-mix(
 		in srgb,
 		var(--md-sys-color-outline) 28%,
 		transparent
 	);
-	--dsw-alias-border-l3: color-mix(in srgb, var(--md-sys-color-outline) 48%, transparent);
-	--dsw-alias-border-l4: color-mix(in srgb, var(--md-sys-color-outline) 58%, transparent);
-	--dsw-alias-border-inverted: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
-	--dsw-alias-border-inverted2: color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent);
+	--dsw-alias-border-l3: color-mix(
+		in srgb,
+		var(--md-sys-color-outline) 48%,
+		transparent
+	);
+	--dsw-alias-border-l4: color-mix(
+		in srgb,
+		var(--md-sys-color-outline) 58%,
+		transparent
+	);
+	--dsw-alias-border-inverted: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface) 12%,
+		transparent
+	);
+	--dsw-alias-border-inverted2: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface) 18%,
+		transparent
+	);
 
-	--dsw-alias-bg-mask-1: color-mix(in srgb, var(--md-sys-color-scrim) 50%, transparent);
-	--dsw-alias-bg-mask-2: color-mix(in srgb, var(--md-sys-color-scrim) 24%, transparent);
-	--dsw-alias-bg-mask-3: color-mix(in srgb, var(--md-sys-color-scrim) 56%, transparent);
-	--dsw-alias-bg-mask-photo: color-mix(in srgb, var(--md-sys-color-scrim) 88%, transparent);
+	--dsw-alias-bg-mask-1: color-mix(
+		in srgb,
+		var(--md-sys-color-scrim) 50%,
+		transparent
+	);
+	--dsw-alias-bg-mask-2: color-mix(
+		in srgb,
+		var(--md-sys-color-scrim) 24%,
+		transparent
+	);
+	--dsw-alias-bg-mask-3: color-mix(
+		in srgb,
+		var(--md-sys-color-scrim) 56%,
+		transparent
+	);
+	--dsw-alias-bg-mask-photo: color-mix(
+		in srgb,
+		var(--md-sys-color-scrim) 88%,
+		transparent
+	);
 	--dsw-alias-bg-mask-drop: color-mix(
 		in srgb,
 		var(--md-sys-color-surface-container) 76%,
@@ -1078,12 +1251,18 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 
 	--dsw-alias-bg-module-platform: var(--md-sys-color-surface-variant);
 	--dsw-alias-bg-multi-select: var(--md-sys-color-surface-variant);
-	--dsw-alias-bg-skeleton: color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent);
+	--dsw-alias-bg-skeleton: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface) 9%,
+		transparent
+	);
 
 	--dsw-alias-brand-primary: var(--md-sys-color-primary);
 	--dsw-alias-brand-primary-invert: var(--md-sys-color-on-surface);
 	--dsw-alias-brand-text: var(--md-sys-color-on-primary);
-	--dsw-alias-brand-primary-new-colorprimary-new-color: var(--md-sys-color-primary);
+	--dsw-alias-brand-primary-new-colorprimary-new-color: var(
+		--md-sys-color-primary
+	);
 
 	--dsw-alias-state-business-primary: var(--md-sys-color-primary);
 	--dsw-alias-state-business-tertiary: var(--md-sys-color-primary-container);
@@ -1141,7 +1320,11 @@ body[data-dsh-md3-wallpaper] {
 	--json-tree-keyword: var(--md-sys-color-secondary);
 	--json-tree-punctuation: var(--md-sys-color-outline);
 	--json-tree-icon: var(--md-sys-color-outline);
-	--json-tree-hover: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+	--json-tree-hover: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface) 6%,
+		transparent
+	);
 }
 
 body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
@@ -1163,7 +1346,11 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 	--json-tree-keyword: var(--md-sys-color-secondary);
 	--json-tree-punctuation: var(--md-sys-color-outline);
 	--json-tree-icon: var(--md-sys-color-outline);
-	--json-tree-hover: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+	--json-tree-hover: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface) 8%,
+		transparent
+	);
 }
 
 /* --- Widget tints: meter, hovercard, state dot, scrollbar binding ----------
@@ -1213,13 +1400,16 @@ body[data-dsh-md3-wallpaper] [data-trajectory-scroll] table {
    "think" fade rides surface → transparent so it never fights the wallpaper. */
 
 body[data-dsh-md3-wallpaper] {
-	--dsw-shadow-lv1: 0 2px 4px 0 color-mix(in srgb, var(--md-sys-color-shadow) 26%, transparent);
+	--dsw-shadow-lv1: 0 2px 4px 0
+		color-mix(in srgb, var(--md-sys-color-shadow) 26%, transparent);
 	--dsw-shadow-lv1-blur: 0 4px 12px 0
 		color-mix(in srgb, var(--md-sys-color-shadow) 14%, transparent);
-	--dsw-shadow-lv2: 0 2px 8px 0 color-mix(in srgb, var(--md-sys-color-shadow) 22%, transparent);
+	--dsw-shadow-lv2: 0 2px 8px 0
+		color-mix(in srgb, var(--md-sys-color-shadow) 22%, transparent);
 	--dsw-shadow-lv3:
 		0 0 1px 0 color-mix(in srgb, var(--md-sys-color-shadow) 40%, transparent),
-		0 12px 32px 0 color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
+		0 12px 32px 0
+			color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
 	--dsw-mask-blur: blur(2px);
 	--dsw-linear-gradient-think: linear-gradient(
 		180deg,
@@ -1234,13 +1424,16 @@ body[data-dsh-md3-wallpaper] {
 }
 
 body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
-	--dsw-shadow-lv1: 0 2px 4px 0 color-mix(in srgb, var(--md-sys-color-shadow) 36%, transparent);
+	--dsw-shadow-lv1: 0 2px 4px 0
+		color-mix(in srgb, var(--md-sys-color-shadow) 36%, transparent);
 	--dsw-shadow-lv1-blur: 0 4px 12px 0
 		color-mix(in srgb, var(--md-sys-color-shadow) 20%, transparent);
-	--dsw-shadow-lv2: 0 2px 8px 0 color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
+	--dsw-shadow-lv2: 0 2px 8px 0
+		color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);
 	--dsw-shadow-lv3:
 		0 0 1px 0 color-mix(in srgb, var(--md-sys-color-shadow) 48%, transparent),
-		0 12px 32px 0 color-mix(in srgb, var(--md-sys-color-shadow) 40%, transparent);
+		0 12px 32px 0
+			color-mix(in srgb, var(--md-sys-color-shadow) 40%, transparent);
 	--dsw-mask-blur: blur(2px);
 	--dsw-linear-gradient-think: linear-gradient(
 		180deg,

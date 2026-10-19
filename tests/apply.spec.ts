@@ -81,6 +81,23 @@ describe("md3-wallpaper skin apply", () => {
 		// The default preset backdrop is applied (rendered gradient, no upload).
 		expect(document.body.style.getPropertyValue("--md3-backdrop")).toContain("radial-gradient");
 		expect(document.body.style.getPropertyValue("--md3-backdrop")).not.toContain("data:image");
+		// Regression guard: a bare colour appended to the image list invalidates
+		// the whole background-image, so every comma-separated layer must be a
+		// gradient (or a var()/url image) — never a #hex / rgb() colour.
+		for (const layer of document.body.style
+			.getPropertyValue("--md3-backdrop")
+			.split(/,(?=\s*(?:radial-gradient|linear-gradient|var\(|url\())/)) {
+			const head = layer.trim();
+			if (head === "") continue;
+			expect(head, `backdrop layer must be an image: ${head.slice(0, 40)}`).toMatch(
+				/^(radial-gradient|linear-gradient|var\(|url\()/,
+			);
+		}
+		// The base tone rides background-color instead (jsdom normalises the
+		// hex to rgb(), so accept either form).
+		expect(document.body.style.getPropertyValue("background-color")).toMatch(
+			/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i,
+		);
 		expect(document.title).toBe("Material You · DeepSeek");
 		expect(document.head.querySelector('link[rel="icon"]')).not.toBeNull();
 	});
