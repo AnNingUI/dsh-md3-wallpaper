@@ -98,6 +98,7 @@ dsh plugin --profile web add link:<path-to-this-project>
 - **恢复默认**：回到 M3 基线种子色（#6750A4）。
 - **M3 形状系统**：切换 Material 3 圆角语言（持久化）。
 - **显示壁纸背景**：开启后 frame 透明 + 面板毛玻璃，壁纸透出（持久化）。
+- **模糊值**：调整面板毛玻璃的模糊强度（0–24px，0 为关闭；持久化、实时生效）。
 
 主题会随 shell 的亮/暗开关实时切换：暗色 scheme 的反转明度映射立即生效。
 重着色在 worker 内完成：8K 图也不卡 UI；结果存 IndexedDB，刷新后自动恢复。

@@ -122,6 +122,8 @@ Click the FAB in the bottom-right corner to open the menu:
 - **M3 shape system** — toggle the Material 3 corner language (persisted).
 - **Show wallpaper** — turn on translucent frosted panes (frame transparent)
   so the wallpaper shows through (persisted).
+- **Blur** — set the frosted-pane blur strength in px (0–24, 0 turns it off;
+  persisted and applied live).
 
 The theme flips live with the shell's dark/light switch: the dark scheme's
 inverted tonal mapping is applied immediately.

@@ -35,6 +35,7 @@ afterEach(async () => {
 	document.body.removeAttribute("data-md3-shape");
 	document.body.style.cssText = "";
 	document.title = "";
+	localStorage.removeItem("dsh.md3Wallpaper.blur");
 	clearState();
 });
 
@@ -167,5 +168,24 @@ describe("md3-wallpaper skin apply", () => {
 		const backdrop = document.body.style.getPropertyValue("--md3-backdrop");
 		expect(backdrop).not.toContain("data:image/jpeg;base64,AAAA");
 		expect(backdrop).toMatch(/gradient|linear|radial/);
+	});
+
+	it("publishes the pane-blur strength and retunes it from the menu slider", async () => {
+		localStorage.setItem("dsh.md3Wallpaper.blur", "6");
+		fiber = await mount();
+
+		// The persisted value lands on body as the variable the pane blur rules read.
+		expect(document.body.style.getPropertyValue("--md3-pane-blur")).toBe("6px");
+		const range = document.body.querySelector<HTMLInputElement>('[class*="md3BlurRange"]');
+		expect(range).not.toBeNull();
+		expect(range?.value).toBe("6");
+
+		// Dragging updates the live variable, persists the preference, and the
+		// numeric chip mirrors the slider.
+		range!.value = "18";
+		range!.dispatchEvent(new Event("input", { bubbles: true }));
+		expect(document.body.style.getPropertyValue("--md3-pane-blur")).toBe("18px");
+		expect(localStorage.getItem("dsh.md3Wallpaper.blur")).toBe("18");
+		expect(document.body.querySelector('[class*="md3BlurValue"]')?.textContent).toBe("18");
 	});
 });

@@ -33,6 +33,7 @@ import {
 	FAB_MORPH_FLOWER,
 	fabMarkup,
 	faviconSvg,
+	ICON_BLUR,
 	ICON_PALETTE,
 	ICON_RESET,
 	ICON_SHAPE,
@@ -69,6 +70,14 @@ const SHOW_BG_KEY = "dsh.md3Wallpaper.showBg";
 /** Import-effect preference key (how uploaded wallpapers are processed). */
 const EFFECT_KEY = "dsh.md3Wallpaper.importEffect";
 
+/** Frosted-pane blur strength (px) preference key. */
+const BLUR_KEY = "dsh.md3Wallpaper.blur";
+
+/** Default and bounds for the frosted-pane blur strength. */
+const DEFAULT_BLUR = 12;
+const BLUR_MIN = 0;
+const BLUR_MAX = 24;
+
 /** The import-effect modes offered by the split button. */
 type EffectId = "original" | "md3filter" | "monet";
 const EFFECTS: readonly EffectId[] = ["original", "md3filter", "monet"];
@@ -93,6 +102,28 @@ function setEffectPref(value: EffectId): void {
 	}
 }
 
+/** Current frosted-pane blur strength (px), clamped to the supported range. */
+function blurPref(): number {
+	try {
+		const raw = localStorage.getItem(BLUR_KEY);
+		if (raw === null) return DEFAULT_BLUR;
+		const value = Number.parseInt(raw, 10);
+		if (!Number.isFinite(value)) return DEFAULT_BLUR;
+		return Math.min(BLUR_MAX, Math.max(BLUR_MIN, value));
+	} catch {
+		return DEFAULT_BLUR;
+	}
+}
+
+/** Persist the frosted-pane blur strength. */
+function setBlurPref(value: number): void {
+	try {
+		localStorage.setItem(BLUR_KEY, String(value));
+	} catch {
+		// best-effort
+	}
+}
+
 /** Locale-aware chrome copy (the skin registers no locale namespace; the
  *  chrome follows the html lang attribute like the sibling skins' chrome). */
 function copy(): {
@@ -102,6 +133,8 @@ function copy(): {
 	shapeHint: string;
 	showBg: string;
 	showBgHint: string;
+	blur: string;
+	blurHint: string;
 	title: string;
 	presets: string;
 	presetNames: Record<string, string>;
@@ -117,6 +150,8 @@ function copy(): {
 				shapeHint: "Material 3 形状系统：按钮胶囊圆角、输入框小圆角、对话框大圆角",
 				showBg: "显示壁纸背景",
 				showBgHint: "开启后主面板变为半透明毛玻璃，壁纸透过面板显示",
+				blur: "模糊值",
+				blurHint: "调整半透明面板的毛玻璃模糊强度（0 为关闭模糊）",
 				title: "壁纸取色",
 				presets: "预设背景",
 				presetNames: {
@@ -139,6 +174,8 @@ function copy(): {
 				shapeHint: "Material 3 corners: pill buttons, small inputs, large dialogs",
 				showBg: "Show wallpaper",
 				showBgHint: "Frost the main panes so the wallpaper glows through",
+				blur: "Blur",
+				blurHint: "Frosted-pane blur strength (0 turns blur off)",
 				title: "Wallpaper theme",
 				presets: "Preset backdrops",
 				presetNames: {
@@ -333,6 +370,9 @@ export function apply(ctx: Context): void {
 		// Dedicated image layer: swap the wallpaper URL independent of the
 		// scrim/surface declared in --md3-backdrop.
 		setVar("--md3-image-bg", imageFor());
+		// Frosted-pane blur strength: the pane rules read this var so the menu
+		// slider can retune them live without rewriting the stylesheet.
+		setVar("--md3-pane-blur", `${blurPref()}px`);
 		const backdrop = backdropFor(dark);
 		setVar("--md3-backdrop", backdrop.image);
 		setVar("background-image", "var(--md3-backdrop)");
@@ -602,7 +642,58 @@ export function apply(ctx: Context): void {
 		setShowBgPref(next);
 	});
 
-	menu.append(preview, split, splitMenu, resetRow, shapeRow, bgRow, fileInput);
+	// Blur-strength row: droplet + label + M3 slider + value badge. A plain
+	// <div> (not a <label>) so dragging the range never toggles a control.
+	const blurRow = document.createElement("div");
+	blurRow.className = `${cls("md3MenuRow")} ${cls("md3BlurRow")}`;
+	blurRow.title = text.blurHint;
+	const blurIcon = document.createElement("span");
+	blurIcon.className = cls("md3MenuRowIcon");
+	blurIcon.innerHTML = menuIcon(ICON_BLUR);
+	const blurText = document.createElement("span");
+	blurText.className = cls("md3MenuRowText");
+	blurText.textContent = text.blur;
+	// Figma "mdyou-input": the track is TWO asymmetric pill segments split by a
+	// full-height bar handle, with a translucent value disc inside the right
+	// end. The real <input type="range"> sits transparent on top: it owns
+	// pointer, touch and keyboard behaviour; the painted layers are mirrors.
+	const blurSlider = document.createElement("div");
+	blurSlider.className = cls("md3BlurSlider");
+	const blurSegLeft = document.createElement("div");
+	blurSegLeft.className = `${cls("md3BlurSeg")} ${cls("md3BlurSegLeft")}`;
+	const blurSegRight = document.createElement("div");
+	blurSegRight.className = `${cls("md3BlurSeg")} ${cls("md3BlurSegRight")}`;
+	const blurThumb = document.createElement("div");
+	blurThumb.className = cls("md3BlurThumb");
+	const blurRange = document.createElement("input");
+	blurRange.type = "range";
+	blurRange.className = cls("md3BlurRange");
+	blurRange.min = String(BLUR_MIN);
+	blurRange.max = String(BLUR_MAX);
+	blurRange.step = "1";
+	blurRange.value = String(blurPref());
+	blurRange.setAttribute("aria-label", text.blur);
+	const blurValue = document.createElement("span");
+	blurValue.className = cls("md3BlurValue");
+	/** Mirrors the range value into the fill width, handle position and chip. */
+	const syncBlurRow = (): void => {
+		const value = Math.min(BLUR_MAX, Math.max(BLUR_MIN, Number(blurRange.value)));
+		const span = BLUR_MAX - BLUR_MIN;
+		const pct = span <= 0 ? 0 : ((value - BLUR_MIN) / span) * 100;
+		blurSlider.style.setProperty("--md3-blur-fill", `${pct.toFixed(2)}%`);
+		blurValue.textContent = String(value);
+	};
+	blurRange.addEventListener("input", () => {
+		const value = Math.min(BLUR_MAX, Math.max(BLUR_MIN, Number(blurRange.value)));
+		setBlurPref(value);
+		setVar("--md3-pane-blur", `${value}px`);
+		syncBlurRow();
+	});
+	blurSlider.append(blurSegLeft, blurSegRight, blurThumb, blurValue, blurRange);
+	blurRow.append(blurIcon, blurText, blurSlider);
+	syncBlurRow();
+
+	menu.append(preview, split, splitMenu, resetRow, blurRow, shapeRow, bgRow, fileInput);
 
 	// Menu open/close drives two things: the `.md3FabOpen` glyph morph and the
 	// petal shape morph. The two FAB_MORPH_ paths share the SAME equal-polar

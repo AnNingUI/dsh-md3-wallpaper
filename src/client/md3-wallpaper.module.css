@@ -384,6 +384,142 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 	cursor: pointer;
 }
 
+/* Blur-strength row: droplet + label + the Figma "mdyou-input" slider.
+   Geometry follows the 467x48 design frame: a 38px track split into two
+   asymmetric pill segments, a 7px full-height bar handle, and a 26px
+   translucent value disc inset 6px from the right edge. Everything scales
+   from --md3-h so the menu row keeps a compact height. */
+
+.md3BlurRow {
+	gap: 12px;
+	padding: 5px 12px;
+	cursor: default;
+}
+
+.md3BlurRow:hover {
+	background: transparent;
+}
+
+.md3BlurRow .md3MenuRowText {
+	flex: none;
+	font-weight: 500;
+}
+
+.md3BlurRow > svg {
+	width: 18px;
+	height: 18px;
+}
+
+.md3BlurSlider {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	--md3-h: 30px;
+	--md3-track-h: calc(var(--md3-h) * 38 / 48);
+	--md3-handle-w: calc(var(--md3-h) * 7 / 48);
+	--md3-gap: calc(var(--md3-h) * 4 / 48);
+	--md3-disc: calc(var(--md3-h) * 26 / 48);
+	--md3-blur-fill: 50%;
+	height: var(--md3-h);
+}
+
+.md3BlurSeg {
+	position: absolute;
+	top: calc((var(--md3-h) - var(--md3-track-h)) / 2);
+	height: var(--md3-track-h);
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-primary, #6750a4) 45%,
+		var(--md-sys-color-surface-container-high, #ece6f0)
+	);
+}
+
+/* Outer edge is a pill, the inner edge is nearly square (design mixed radii). */
+.md3BlurSegLeft {
+	left: 0;
+	width: max(
+		0px,
+		calc(var(--md3-blur-fill) - var(--md3-handle-w) / 2 - var(--md3-gap))
+	);
+	border-radius: 99px 2px 2px 99px;
+}
+
+.md3BlurSegRight {
+	left: min(
+		100%,
+		calc(var(--md3-blur-fill) + var(--md3-handle-w) / 2 + var(--md3-gap))
+	);
+	right: 0;
+	border-radius: 2px 99px 99px 2px;
+}
+
+/* Full-height bar handle. */
+.md3BlurThumb {
+	position: absolute;
+	top: 0;
+	left: clamp(
+		calc(var(--md3-handle-w) / 2),
+		var(--md3-blur-fill),
+		calc(100% - var(--md3-handle-w) / 2)
+	);
+	width: var(--md3-handle-w);
+	height: 100%;
+	border-radius: 99px;
+	background: var(--md-sys-color-primary, #6750a4);
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+/* Translucent value disc inside the track's right end. */
+.md3BlurValue {
+	position: absolute;
+	right: calc(var(--md3-h) * 6 / 48);
+	top: 50%;
+	width: var(--md3-disc);
+	height: var(--md3-disc);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: color-mix(
+		in srgb,
+		var(--md-sys-color-on-surface, #1d1b20) 20%,
+		transparent
+	);
+	color: var(--md-sys-color-on-surface-variant, #49454f);
+	font-size: calc(var(--md3-h) * 12 / 48);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+/* Transparent native input owns the interaction; the mirrors above paint. */
+.md3BlurRange {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: none;
+	opacity: 0;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.md3BlurSlider:has(.md3BlurRange:focus-visible) {
+	outline: 2px solid var(--md-sys-color-primary, #6750a4);
+	outline-offset: 3px;
+	border-radius: 999px;
+}
+
+/* The control only exists while the wallpaper shows through the panes. */
+body[data-md3-show-bg="off"] .md3BlurRow {
+	display: none;
+}
+
 .md3FileInput {
 	display: none;
 }
@@ -770,7 +906,7 @@ body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [class*="sidebarCol"] {
 		var(--md-sys-color-surface-container-low) 55%,
 		transparent
 	) !important;
-	backdrop-filter: blur(12px) !important;
+	backdrop-filter: blur(var(--md3-pane-blur, 12px)) !important;
 }
 body[data-dsh-md3-wallpaper][data-md3-show-bg="on"]
 	[class*="centerCol"]
@@ -781,7 +917,7 @@ body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-dsh-center-col] {
 		var(--md-sys-color-surface-container) 58%,
 		transparent
 	) !important;
-	backdrop-filter: blur(10px) !important;
+	backdrop-filter: blur(var(--md3-pane-blur, 12px)) !important;
 }
 body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-rightbar-col] {
 	background: color-mix(
@@ -789,7 +925,7 @@ body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-rightbar-col] {
 		var(--md-sys-color-surface-container-high) 58%,
 		transparent
 	) !important;
-	backdrop-filter: blur(12px) !important;
+	backdrop-filter: blur(var(--md3-pane-blur, 12px)) !important;
 }
 /* The bottom row and overlay layer keep painting the base plate; leave them
    opaque so docks and dialogs stay readable over the frosted panes. */
@@ -853,7 +989,7 @@ body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
 		var(--md-sys-color-surface-container-low) 68%,
 		transparent
 	) !important;
-	backdrop-filter: blur(12px) !important;
+	backdrop-filter: blur(var(--md3-pane-blur, 12px)) !important;
 }
 body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
 	[class*="centerCol"]
@@ -865,7 +1001,7 @@ body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
 		var(--md-sys-color-surface-container) 72%,
 		transparent
 	) !important;
-	backdrop-filter: blur(10px) !important;
+	backdrop-filter: blur(var(--md3-pane-blur, 12px)) !important;
 }
 body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
 	[data-rightbar-col] {
@@ -874,7 +1010,7 @@ body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
 		var(--md-sys-color-surface-container-high) 74%,
 		transparent
 	) !important;
-	backdrop-filter: blur(12px) !important;
+	backdrop-filter: blur(var(--md3-pane-blur, 12px)) !important;
 }
 
 /* Composer seat: frosted elevated surface so the wallpaper glows behind the
@@ -1504,4 +1640,12 @@ div[class$="_root"][data-phase="active"] {
 
 div[data-dsh-shutdown-float="true"] {
 	display: none;
+}
+
+div[data-changed-files="true"] button[class*="header"] {
+	background: var(--md-sys-color-surface-container-low);
+}
+
+div[data-changed-files="true"] button[class*="header"]:hover {
+	background: var(--md-sys-color-surface-container);
 }
