@@ -85,12 +85,22 @@ export function loadState(): WallpaperState | null {
 		)
 			return null;
 		if (state.wallpaper !== null && typeof state.wallpaper !== "string") return null;
-		// Newer field: a stale IndexedDB key is harmless (read resolves null).
-		if (state.recoloredBlobId !== undefined && typeof state.recoloredBlobId !== "string")
-			return null;
 		// Older persisted records predate presets: default to the first preset.
 		if (typeof state.preset !== "string" && state.wallpaper === null) state.preset = DEFAULT_PRESET;
 		if (typeof state.preset !== "string") state.preset = null;
+		// Newer field: a stale IndexedDB key is harmless (the read resolves null).
+		// `null` is the NORMAL "no recolored blob yet" value, so only a
+		// non-string, non-nullish value is structurally invalid. Rejecting null
+		// here made every freshly-saved state unloadable, which is why a refresh
+		// fell back to the default palette.
+		if (
+			state.recoloredBlobId !== undefined &&
+			state.recoloredBlobId !== null &&
+			typeof state.recoloredBlobId !== "string"
+		)
+			return null;
+		// Normalise the optional fields so callers always get the full shape
+		// (older records predate the recolored-blob field entirely).
 		if (typeof state.recoloredBlobId !== "string") state.recoloredBlobId = null;
 		return state as WallpaperState;
 	} catch {

@@ -290,18 +290,17 @@ export function apply(ctx: Context): void {
 	 */
 	const backdropFor = (dark: boolean): { image: string; color: string } => {
 		const sys = dark ? state.mdSys.dark : state.mdSys.light;
-		// MD3 wallpaper-as-atmosphere: a light neutral tint over the image so
-		// the wallpaper is legible where the canvas peeks through, without the
-		// heavy surface-color veil that previously buried it. Panels stay
-		// opaque (surface-container), so the tone comes from Monet, not from
-		// forcing the image through the chrome.
-		// The tint only has to keep text legible where the image itself is
-		// bright; the panes above carry the real contrast (opaque by default,
-		// frosted glass in show-bg mode). 0.78 buried the wallpaper almost
-		// completely, so the veil is now a light wash.
-		const veil = dark ? 0.34 : 0.18;
+		// MD3 wallpaper-as-atmosphere: a neutral tint over the image so text stays
+		// legible where the image is bright, without burying it. The strength is
+		// the skin-center's OWN occlusion value (--dsw-skin-scrim, 0..1) so the
+		// center's background-opacity control drives this veil too; the fixed
+		// baseline keeps a readable minimum on very bright wallpapers. Applying
+		// it as gradient alpha (not body backdrop-filter) means the wallpaper
+		// stays sharp — it is veiled, never blurred.
+		const veilBase = dark ? 0.34 : 0.18;
 		const tint = dark ? "#0a0a0e" : "#ffffff";
-		const scrim = `linear-gradient(color-mix(in srgb, ${tint} ${veil * 100}%, transparent))`;
+		const veilPct = `calc((${veilBase} + var(--dsw-skin-scrim, 0) * 0.5) * 100%)`;
+		const scrim = `linear-gradient(color-mix(in srgb, ${tint} ${veilPct}, transparent))`;
 		const base = sys["--md-sys-color-surface-container-lowest"] ?? (dark ? "#141218" : "#f7f2fa");
 		// The image layer rides a dedicated CSS var so it can be swapped
 		// independently of the scrim geometry/elevation in --md3-backdrop.
@@ -340,11 +339,12 @@ export function apply(ctx: Context): void {
 		// The base tone is a COLOUR, so it rides background-color; putting it
 		// in the image list would invalidate the whole background-image.
 		setVar("background-color", backdrop.color);
-		// Backdrop blur is driven by the skin-center's --dsw-skin-scrim
-		// (0..1): 0 → no blur, 1 → 100px. The browser re-rasterizes the
-		// backdrop-filter live as the control moves — no JS wiring needed.
-		setVar("backdrop-filter", "blur(calc(var(--dsw-skin-scrim, 0) * 100px))");
-		setVar("-webkit-backdrop-filter", "blur(calc(var(--dsw-skin-scrim, 0) * 100px))");
+		// NOTE: the skin must NOT put backdrop-filter on <body>. --dsw-skin-scrim
+		// is the skin-center's own occlusion value (0..1) and the center already
+		// owns a dedicated blur layer for it (background.ts syncBlur). Blurring
+		// body would instead blur the wallpaper IMAGE itself, so the selected
+		// wallpaper showed up smeared instead of processed. The scrim is applied
+		// as an alpha veil inside --md3-backdrop, which is the correct place.
 		setVar("background-size", "cover");
 		setVar("background-position", "center");
 		setVar("background-attachment", "fixed");
