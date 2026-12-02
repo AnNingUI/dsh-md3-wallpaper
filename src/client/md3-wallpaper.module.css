@@ -721,17 +721,25 @@ body[data-dsh-md3-wallpaper] {
 
      #root > [data-slot] > .frame(grid)
         ├ .sidebarCol    (class prefix keeps the literal name, e.g. pI_x6G_sidebarCol)
-        ├ .centerCol     [data-dsh-center-col]
+        ├ .centerCol     [data-dsh-center-col]  (written by dsh-better-sidebar only)
         ├ .rightbarCol   [data-rightbar-col]
         └ .overlayLayer  [data-shell-overlay]
 
    The columns carry no data-* marker (except the right one), so the sidebar
    and centre are addressed by their CSS-module name suffix, which the build
-   keeps verbatim. The frame itself paints --dsw-alias-bg-base opaque. */
+   keeps verbatim. The frame itself paints --dsw-alias-bg-base opaque.
+
+   The centre is selected by BOTH its class suffix and [data-dsh-center-col]:
+   that attribute is not part of the shell contract — dsh-better-sidebar's
+   useCenterColumn() writes it at runtime for its own bottom workbench, and
+   without that plugin it never appears. Matching the class suffix keeps the
+   frosted centre working on every shell, with or without better-sidebar;
+   the attribute selector is retained so existing behaviour is unchanged. */
 
 body[data-dsh-md3-wallpaper] [class*="sidebarCol"] {
 	background: var(--md-sys-color-surface-container-low);
 }
+body[data-dsh-md3-wallpaper] [class*="centerCol"] > div:first-child,
 body[data-dsh-md3-wallpaper] [data-dsh-center-col] {
 	background: var(--md-sys-color-surface-container);
 }
@@ -764,6 +772,9 @@ body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [class*="sidebarCol"] {
 	) !important;
 	backdrop-filter: blur(12px) !important;
 }
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"]
+	[class*="centerCol"]
+	> div:first-child,
 body[data-dsh-md3-wallpaper][data-md3-show-bg="on"] [data-dsh-center-col] {
 	background: color-mix(
 		in srgb,
@@ -815,6 +826,9 @@ body[data-dsh-md3-wallpaper][data-ds-dark-theme] {
 body[data-dsh-md3-wallpaper][data-ds-dark-theme] [class*="sidebarCol"] {
 	background: var(--md-sys-color-surface-container-low);
 }
+body[data-dsh-md3-wallpaper][data-ds-dark-theme]
+	[class*="centerCol"]
+	> div:first-child,
 body[data-dsh-md3-wallpaper][data-ds-dark-theme] [data-dsh-center-col] {
 	background: var(--md-sys-color-surface-container);
 }
@@ -841,6 +855,9 @@ body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
 	) !important;
 	backdrop-filter: blur(12px) !important;
 }
+body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
+	[class*="centerCol"]
+	> div:first-child,
 body[data-dsh-md3-wallpaper][data-md3-show-bg="on"][data-ds-dark-theme]
 	[data-dsh-center-col] {
 	background: color-mix(
